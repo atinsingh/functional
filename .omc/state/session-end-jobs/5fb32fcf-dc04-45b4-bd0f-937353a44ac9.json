@@ -1,0 +1,321 @@
+{
+  "version": 1,
+  "jobId": "2a02d93d-bd45-465b-b223-5f047d6cefae",
+  "sessionId": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+  "scopeKey": "5db4a8061a31393d5dcd3219aaa7ba98ec8ac6fea90357ec0e6f45e2b3bf2c94",
+  "revision": 41,
+  "createdAt": "2026-12-05T23:43:22.745Z",
+  "updatedAt": "2026-12-05T23:43:23.902Z",
+  "producerGraceExpiresAt": "2026-12-05T23:43:52.746Z",
+  "bestEffortDeadlineAt": "2026-12-05T23:44:43.746Z",
+  "producers": {
+    "core": {
+      "state": "sealed",
+      "intentKey": "8d557d19f648b229c8ca56271b4d58cb94ac5b7867a3d1074ba178f500a2454d",
+      "payloadDigest": "8d557d19f648b229c8ca56271b4d58cb94ac5b7867a3d1074ba178f500a2454d",
+      "sealedAt": "2026-12-05T23:43:22.794Z",
+      "sealedBy": "foreground"
+    },
+    "wiki": {
+      "state": "no-op",
+      "sealedAt": "2026-12-05T23:43:22.745Z",
+      "sealedBy": "wiki-producer"
+    }
+  },
+  "actions": {
+    "foreground-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 0,
+      "idempotencyKey": "febf6dba2f2536433960a07f7cedce72e946b43ced0896570df80f017b8914d2",
+      "payload": {
+        "transcriptPath": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+        "cwd": "/Users/perfectumai/Downloads/functional-learning",
+        "reason": "other",
+        "input": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "transcript_path": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+          "cwd": "/Users/perfectumai/Downloads/functional-learning",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "metrics": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "ended_at": "2026-12-05T23:43:22.741Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {},
+        "foregroundResult": {
+          "removedTransientFiles": 0,
+          "completedAt": "2026-12-05T23:43:22.794Z"
+        }
+      },
+      "budgetMs": 9000,
+      "completedAt": "2026-12-05T23:43:22.794Z",
+      "lastOutcomeCode": "completed"
+    },
+    "wiki-capture": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 0,
+      "idempotencyKey": "1719cd1ef5b51e0269b78c4cb8c9308c9c1f7b82fd1c067fc034c060f23863f5",
+      "payload": {},
+      "budgetMs": 9000,
+      "completedAt": "2026-12-05T23:43:22.745Z"
+    },
+    "team-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "cee6ac31df545408e1e822247ac249b3f8182a98a5fe8e448ae3b251e55bdee1",
+      "payload": {
+        "transcriptPath": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+        "cwd": "/Users/perfectumai/Downloads/functional-learning",
+        "reason": "other",
+        "input": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "transcript_path": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+          "cwd": "/Users/perfectumai/Downloads/functional-learning",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "metrics": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "ended_at": "2026-12-05T23:43:22.741Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {}
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-12-05T23:43:22.857Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "39422099-454e-4ed3-90ff-6b91d8b22876",
+        "phase": "terminal",
+        "deadlineAt": "2026-12-05T23:43:32.817Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-12-05T23:43:23.018Z"
+    },
+    "python-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "1f1370c4ac056606059d517e2f106b602d8cbcb04587b3fcc5f3b9f89e649cd0",
+      "payload": {
+        "transcriptPath": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+        "cwd": "/Users/perfectumai/Downloads/functional-learning",
+        "reason": "other",
+        "input": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "transcript_path": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+          "cwd": "/Users/perfectumai/Downloads/functional-learning",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "metrics": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "ended_at": "2026-12-05T23:43:22.741Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {}
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-12-05T23:43:23.041Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "1ffc3503-dc96-42c0-af41-3c68b2f28128",
+        "phase": "terminal",
+        "deadlineAt": "2026-12-05T23:43:32.817Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-12-05T23:43:23.199Z"
+    },
+    "reply-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "0b3a8b47c28b26d56aca004d4f572b96c118f16819c0d35162418816f9a5420a",
+      "payload": {
+        "transcriptPath": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+        "cwd": "/Users/perfectumai/Downloads/functional-learning",
+        "reason": "other",
+        "input": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "transcript_path": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+          "cwd": "/Users/perfectumai/Downloads/functional-learning",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "metrics": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "ended_at": "2026-12-05T23:43:22.741Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {}
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-12-05T23:43:23.219Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "44b1a68f-14d4-40cf-8489-8f465b4630e5",
+        "phase": "terminal",
+        "deadlineAt": "2026-12-05T23:43:32.817Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-12-05T23:43:23.370Z"
+    },
+    "callback": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "d068ede2655bf89e0c0950e087d0603d7dcf45538e94f20a654d08c6f4841895",
+      "payload": {
+        "transcriptPath": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+        "cwd": "/Users/perfectumai/Downloads/functional-learning",
+        "reason": "other",
+        "input": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "transcript_path": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+          "cwd": "/Users/perfectumai/Downloads/functional-learning",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "metrics": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "ended_at": "2026-12-05T23:43:22.741Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {}
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-12-05T23:43:23.391Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "72c063bc-46ec-4381-900f-57e7f186e5e6",
+        "phase": "terminal",
+        "deadlineAt": "2026-12-05T23:43:32.817Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-12-05T23:43:23.528Z"
+    },
+    "notification": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "89c0438ff63097ce04beb60efb87292ff68a7af350a0ee331f3de9dbf42d62fc",
+      "payload": {
+        "transcriptPath": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+        "cwd": "/Users/perfectumai/Downloads/functional-learning",
+        "reason": "other",
+        "input": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "transcript_path": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+          "cwd": "/Users/perfectumai/Downloads/functional-learning",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "metrics": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "ended_at": "2026-12-05T23:43:22.741Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {}
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-12-05T23:43:23.549Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "f745a65a-2430-48da-ade4-e35e1c492a76",
+        "phase": "terminal",
+        "deadlineAt": "2026-12-05T23:43:32.817Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-12-05T23:43:23.688Z"
+    },
+    "openclaw": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "31fe8f6e1cf204e27006de511df257326fdd98655122ca437013e8779ffc735b",
+      "payload": {
+        "transcriptPath": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+        "cwd": "/Users/perfectumai/Downloads/functional-learning",
+        "reason": "other",
+        "input": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "transcript_path": "/Users/perfectumai/.claude/projects/-Users-perfectumai-Downloads-functional-learning/5fb32fcf-dc04-45b4-bd0f-937353a44ac9.jsonl",
+          "cwd": "/Users/perfectumai/Downloads/functional-learning",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "metrics": {
+          "session_id": "5fb32fcf-dc04-45b4-bd0f-937353a44ac9",
+          "ended_at": "2026-12-05T23:43:22.741Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {}
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-12-05T23:43:23.709Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "6da15cef-ffe1-4b31-b0f3-139e9c581429",
+        "phase": "terminal",
+        "deadlineAt": "2026-12-05T23:43:32.817Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-12-05T23:43:23.855Z"
+    }
+  },
+  "owner": null,
+  "phase": "complete",
+  "completion": {
+    "completedAt": "2026-12-05T23:43:23.882Z",
+    "terminalDigest": "527136efa36a8a4ba7996e15f20755368dea828186af657ecef3d284b87c58cc",
+    "terminalRevision": 40
+  }
+}
