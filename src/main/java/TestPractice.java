@@ -1,20 +1,28 @@
-import java.util.HashSet;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Stream;
 
 
 public class TestPractice {
     public static void main(String[] args) {
-        Employee employee =  Employee.builder().name("Karan").salary(100000).employeeId(123).build();
-        Employee employee2 = Employee.builder().name("Karan").salary(100000).employeeId(123).build();
+        List<Dish> dishes = DishSupplier.dishes();  // Any question
+        //Stream API
+        // Find out how may veg dishes
+        int count = 0;
+//        Stream<Object> stream = Stream.builder().add("Karan").build();
+//        Stream<String> generated = Stream.generate(() -> "Echo");
+//        stream.forEach(System.out::println);
 
-        employee.setSalary(100000);
-        employee2.setSalary(100000);
-        System.out.println(employee);
-        Set<Employee> employees = new HashSet<>();
-        employees.add(employee);
-        employees.add(employee2);
-        System.out.println(employees);
+
+        for (Dish dish : dishes) {
+            if(dish.getDishType() == DishType.VEG){
+                count++;
+            }
+        }
+        System.out.println(count);
+
+        long counted = dishes.stream().filter(d -> d.getDishType() == DishType.VEG).filter(d->d.getRating()>4.4).count();
+
+        System.out.println(counted);
     }
 
 }
