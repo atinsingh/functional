@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Functional Programming · Pragra</title>
+<meta name="description" content="An interactive Java functional programming course by Pragra: lambdas, streams, collectors, map vs flatMap and Optional, with animations, quizzes, games and assignments.">
+<link rel="icon" href="pragra-logo.png">
+<style>
+/* Layout: one column (max 900px). Module cards get the same ink border and hard shadow as the course pages. */
+:root{--bg:#ffffff;--panel:#f5f7fb;--ink:#101828;--ink2:#344054;--muted:#5b6679;--line:#dce2ec;--blue:#155DFC;--blue-soft:#eaf0ff;--on-blue:#ffffff;--edge:#101828;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1322;--panel:#141d31;--ink:#e9eef8;--ink2:#c5cee0;--muted:#98a5bd;--line:#27344f;--blue:#6f9bff;--blue-soft:#182648;--on-blue:#0c1322;--edge:#3b4a6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance;line-height:1.15;letter-spacing:-.02em;margin:0}
+p{margin:0}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{border-bottom:2px solid var(--edge)}
+.top .wrap{display:flex;align-items:center;min-height:56px}
+.logo{background:#fff;border-radius:7px;padding:4px 8px;display:flex;border:1px solid var(--line)}
+.logo img{height:22px;display:block}
+.hero{padding:46px 0 30px}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+.hero h1{font-size:clamp(32px,6vw,50px);font-weight:850;margin:10px 0 14px}
+.lede{font-size:19px;color:var(--ink2);max-width:62ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{font-size:13px;font-weight:650;border:1.5px solid var(--line);border-radius:99px;padding:3px 11px;color:var(--ink2)}
+section{padding:26px 0}
+section h2{font-size:24px;font-weight:850;margin-bottom:14px}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mods>*{min-width:0}
+@media (max-width:700px){.mods{grid-template-columns:1fr}}
+.mod{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border:2px solid var(--edge);border-radius:14px;box-shadow:5px 5px 0 var(--edge);background:var(--bg);color:var(--ink);text-decoration:none}
+.mod:hover{background:var(--blue-soft)}
+.mod .num{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--blue)}
+.mod h3{font-size:21px}
+.mod p{color:var(--ink2);font-size:15.5px}
+.mod ul{margin:0;padding-left:18px;font-size:14.5px;color:var(--ink2)}
+.go{margin-top:auto;align-self:flex-start;background:var(--blue);color:var(--on-blue);border:2px solid var(--edge);border-radius:9px;padding:6px 14px;font-weight:700;font-size:15px}
+.soon{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.soon li{border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px;color:var(--muted);font-size:15px}
+.soon b{font-family:var(--mono);font-size:13px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+td,th{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tablebox{overflow-x:auto}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+footer{padding:30px 0 50px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:20px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="logo"><img src="pragra-logo.png" alt="Pragra"></span></div></header>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Pragra · Interactive course</p>
+    <h1>Java Functional Programming</h1>
+    <p class="lede">Learn lambdas, streams, collectors and Optional by watching them work. Every module has a plain-English lesson, animations you can play with, a quiz, a game and a coding assignment.</p>
+    <div class="pills">
+      <span class="pill">Java 17 or newer</span>
+      <span class="pill">For developers who know core Java</span>
+      <span class="pill">Code: <a href="https://github.com/atinsingh/functional">github.com/atinsingh/functional</a></span>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Start here</h2>
+    <div class="mods">
+      <a class="mod" href="module-01/">
+        <span class="num">Module 1</span>
+        <h3>Why functional programming in Java?</h3>
+        <p>Step-by-step code versus say-what-you-want code, and why teams like the second one.</p>
+        <ul>
+          <li>Five small animations, one for each idea</li>
+          <li>Two kitchens, one request: loop vs stream</li>
+          <li>Game: build the line</li>
+          <li>Assignment: the menu report</li>
+        </ul>
+        <span class="go">Open Module 1</span>
+      </a>
+      <a class="mod" href="module-06/">
+        <span class="num">Module 6</span>
+        <h3>Collectors, and map vs flatMap</h3>
+        <p>Every collector you will use at work, with real output, and the map vs flatMap difference made simple.</p>
+        <ul>
+          <li>29 examples on the restaurant menu</li>
+          <li>The packing station: 12 collectors animated</li>
+          <li>Game: match the output</li>
+          <li>Assignment: menu stats</li>
+        </ul>
+        <span class="go">Open Module 6</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Coming next</h2>
+    <ul class="soon">
+      <li><b>2</b>Lambda expressions</li>
+      <li><b>3</b>Functional interfaces</li>
+      <li><b>4</b>Method references</li>
+      <li><b>5</b>Streams basics</li>
+      <li><b>7</b>Optional</li>
+      <li><b>8</b>All together + capstone</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Assignment files</h2>
+    <p style="margin-bottom:12px;color:var(--ink2)">Put each file in <code>src/main/java</code> of the class repo, next to <code>TestPractice.java</code>. Try the starter before you open the solution.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Module</th><th>File</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><a href="files/module-01/MenuReport-starter.java">MenuReport-starter.java</a></td><td>Starter: rewrite three loops as streams, make one method pure</td></tr>
+          <tr><td>1</td><td><a href="files/module-01/MenuReport-solution.java">MenuReport-solution.java</a></td><td>Sample solution</td></tr>
+          <tr><td>6</td><td><a href="files/module-06/MenuStats-starter.java">MenuStats-starter.java</a></td><td>Starter: seven report methods, each one stream with a collector</td></tr>
+          <tr><td>6</td><td><a href="files/module-06/MenuStats-solution.java">MenuStats-solution.java</a></td><td>Sample solution</td></tr>
+          <tr><td>6</td><td><a href="files/module-06/CollectorsExamples.java">CollectorsExamples.java</a></td><td>All 29 Module 6 examples in one runnable file</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:10px;font-size:14px;color:var(--muted)">Save the file without the <code>-starter</code> or <code>-solution</code> part, so the file name matches the class name.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Pragra · Unit 160, 110 Matheson Blvd W, Mississauga, ON · pragra.io · training@pragra.io</div>
+</footer>
+</body>
+</html>

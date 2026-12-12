@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional Java Module 6</title>
+<style>
+/* Layout idea: one reading column (max 860px) under a sticky section bar; interactive pieces get an ink border and a hard offset shadow. */
+:root{--bg:#ffffff;--panel:#f5f7fb;--ink:#101828;--ink2:#344054;--muted:#5b6679;--line:#dce2ec;--blue:#155DFC;--blue-soft:#eaf0ff;--on-blue:#ffffff;--ok:#007A55;--ok-soft:#e4f4ee;--bad:#C10007;--bad-soft:#fdeaea;--warn:#BB4D00;--warn-soft:#fdf1e4;--code-bg:#0f1729;--code-ink:#e6edf7;--edge:#101828;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:"SF Mono",ui-monospace,"JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1322;--panel:#141d31;--ink:#e9eef8;--ink2:#c5cee0;--muted:#98a5bd;--line:#27344f;--blue:#6f9bff;--blue-soft:#182648;--on-blue:#0c1322;--ok:#3fcf9f;--ok-soft:#10302a;--bad:#ff7a7c;--bad-soft:#3a1719;--warn:#ffa861;--warn-soft:#3a2613;--code-bg:#080d19;--edge:#3b4a6b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1322;--panel:#141d31;--ink:#e9eef8;--ink2:#c5cee0;--muted:#98a5bd;--line:#27344f;--blue:#6f9bff;--blue-soft:#182648;--on-blue:#0c1322;--ok:#3fcf9f;--ok-soft:#10302a;--bad:#ff7a7c;--bad-soft:#3a1719;--warn:#ffa861;--warn-soft:#3a2613;--code-bg:#080d19;--edge:#3b4a6b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance;line-height:1.15;letter-spacing:-.02em;margin:0}
+p{margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+.stack{display:flex;flex-direction:column;gap:16px}
+pre{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:13.5px;line-height:1.65;padding:14px 16px;border-radius:10px;overflow-x:auto}
+code{font-family:var(--mono);font-size:.9em}
+p code,li code,td code{background:var(--panel);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+.k{color:#8fb4ff}.s{color:#9be29b}.c{color:#8391ab;font-style:italic}.n{color:#ffc27a}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{background:var(--blue);color:var(--on-blue);border:2px solid var(--edge);border-radius:9px;padding:8px 16px;font-weight:700;box-shadow:3px 3px 0 var(--edge)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--edge)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:54px;max-width:1040px}
+.logo{background:#fff;border-radius:7px;padding:4px 8px;display:flex;border:1px solid var(--line)}
+.logo img{height:22px;display:block}
+.top nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+.top nav a{color:var(--ink2);text-decoration:none;font-size:14px;font-weight:650;padding:6px 10px;border-radius:7px;white-space:nowrap}
+.top nav a:hover{background:var(--blue-soft);color:var(--blue)}
+</style>
+<style>
+.hero{padding:44px 0 30px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:850;margin:10px 0 14px}
+.hero .lede{font-size:19px;color:var(--ink2);max-width:62ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{font-size:13px;font-weight:650;border:1.5px solid var(--line);border-radius:99px;padding:3px 11px;color:var(--ink2)}
+.goals{margin-top:26px;background:var(--panel);border:2px solid var(--edge);border-radius:12px;padding:18px 20px;box-shadow:4px 4px 0 var(--edge)}
+.goals h2{font-size:17px;margin-bottom:8px}
+.goals ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px}
+.road{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px;padding:0;list-style:none;font-size:13px}
+.road li{border:1.5px solid var(--line);border-radius:7px;padding:3px 9px;color:var(--muted)}
+.road li.here{background:var(--blue);border-color:var(--blue);color:var(--on-blue);font-weight:700}
+</style>
+<style>
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.part h2{font-size:clamp(26px,4.4vw,34px);font-weight:850;margin:6px 0 6px}
+.part h3{font-size:20px;font-weight:800;margin-top:14px}
+.part .sub{color:var(--muted);max-width:64ch}
+.prose{max-width:66ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two>*{min-width:0}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.card h4{margin:0;font-size:16px}
+.tag{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:6px}
+.tag.how{background:var(--warn-soft);color:var(--warn)}
+.tag.what{background:var(--blue-soft);color:var(--blue)}
+.tag.good{background:var(--ok-soft);color:var(--ok)}
+.tag.risk{background:var(--bad-soft);color:var(--bad)}
+.aloud{font-size:15px;color:var(--ink2);border-left:4px solid var(--blue);padding-left:12px}
+.story{background:var(--panel);border-radius:12px;padding:18px 20px;border-left:6px solid var(--blue)}
+table.plain{width:100%;border-collapse:collapse;font-size:15.5px}
+table.plain th,table.plain td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+table.plain th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tablebox{overflow-x:auto}
+.note{background:var(--warn-soft);border:1.5px solid var(--warn);border-radius:12px;padding:14px 18px}
+.note ul,.sum ul{margin:6px 0 0;padding-left:20px}
+.sum{background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:12px;padding:14px 18px}
+.seeit{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--blue)}
+.dbody{padding:14px;display:flex;flex-direction:column;gap:12px}
+.dbody h4{margin:0;font-size:17px}
+.log{height:196px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-size:14px}
+.log .b{align-self:flex-start;background:var(--blue-soft);border-radius:10px 10px 10px 2px;padding:3px 10px;animation:pop .25s ease}
+.log .b.r{align-self:flex-end;background:var(--panel);color:var(--muted);border-radius:10px 10px 2px 10px}
+.log .idle{color:var(--muted);margin:auto}
+.count{font-size:14px;color:var(--ink2)}
+.count b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--ink);margin-left:4px}
+.notes{display:flex;flex-wrap:wrap;gap:12px}
+.sticky{background:#ffe680;color:#3a2f00;border:0;border-radius:3px;padding:9px 12px;font-size:13.5px;font-weight:700;text-align:left;box-shadow:2px 3px 0 rgba(0,0,0,.28);transform:rotate(-1.5deg);display:flex;flex-direction:column;gap:2px}
+.sticky:nth-child(2){transform:rotate(1.2deg)}
+.sticky code{font-size:12px;font-weight:500}
+.sticky.on{outline:3px solid var(--blue);outline-offset:2px}
+.station{font-family:var(--mono);font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;border:2px solid var(--edge);border-radius:10px;padding:12px;background:var(--panel)}
+.slot{min-width:190px;min-height:34px;border:2px dashed var(--muted);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;padding:2px 10px;color:var(--muted)}
+.slot.full{background:#ffe680;color:#3a2f00;border:2px solid #c9a800;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip.o{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);font-weight:600;transition:opacity .25s}
+.chip.gone{opacity:.5;text-decoration:line-through;border-color:var(--bad);color:var(--bad)}
+.chip.sent{opacity:.3}
+.chip.hot{outline:3px solid var(--blue)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.grid4>*{min-width:0}
+.grid4 .chip{white-space:normal;border-radius:10px;line-height:1.25;padding:4px 6px}
+.mark{grid-column:1 / span 4;text-align:left;font-size:12.5px;font-weight:700;color:var(--ok)}
+.mark.bad{color:var(--bad)}
+.rowlabel{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.msg{font-size:14.5px;border-radius:8px;padding:8px 10px;background:var(--panel);min-height:3.4em}
+.msg.bad{background:var(--bad-soft)}
+.msg.ok{background:var(--ok-soft)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.machine{border:2px solid var(--edge);border-radius:10px;padding:10px;display:grid;grid-template-columns:54px 1fr;align-items:center;gap:8px;background:var(--panel);min-height:60px}
+.machine .core{font-family:var(--mono);font-size:12.5px}
+.machine.busy{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.dial{font-family:var(--mono);font-size:12.5px;padding:3px 8px;border-radius:6px;border:1.5px dashed var(--warn);color:var(--warn);align-self:flex-start;transition:background .2s,color .2s}
+.dial.flash{background:var(--warn);color:var(--bg)}
+.dial.none{border-color:var(--line);color:var(--muted)}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pads>*{min-width:0}
+.pad{border:1.5px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 10px;font-size:14px}
+.pad .pt{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pl{display:flex;gap:8px;border-bottom:1px dashed var(--line);min-height:28px;align-items:center}
+.pl:last-child{border-bottom:0}
+.pl .no{color:var(--muted);font-size:12px;width:14px}
+.pl.nx{background:var(--blue-soft)}
+.nm{animation:pop .3s ease;display:inline-block}
+.by-A{color:var(--blue);font-weight:700}
+.by-B{color:var(--warn);font-weight:700}
+.lost{color:var(--bad);margin-right:6px}
+.who{font-size:14px;border-radius:8px;padding:8px 10px;background:var(--panel);min-height:4.4em;border-left:5px solid var(--blue);border-top:2px solid transparent;border-right:2px solid transparent;border-bottom:2px solid transparent}
+.who.B{border-left-color:var(--warn)}
+.who.act{border-top-color:var(--edge);border-right-color:var(--edge);border-bottom-color:var(--edge)}
+</style>
+<style>
+.lab{border:2px solid var(--edge);border-radius:14px;box-shadow:5px 5px 0 var(--edge);background:var(--bg);overflow:hidden}
+.labbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;background:var(--panel);border-bottom:2px solid var(--edge)}
+.labbar label{font-size:14px;color:var(--ink2);display:flex;gap:6px;align-items:center;margin-left:auto}
+.labbar select{font:inherit;font-size:14px;padding:4px 6px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.stepno{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kitchens{display:grid;grid-template-columns:1fr 1fr}
+.kitchens>*{min-width:0}
+@media (max-width:760px){.kitchens{grid-template-columns:1fr}.kit+.kit{border-left:0!important;border-top:2px solid var(--edge)}}
+.kit{padding:14px;display:flex;flex-direction:column;gap:12px}
+.kit+.kit{border-left:2px solid var(--edge)}
+.kit h3{font-size:16px;margin:0}
+.lines{padding:10px 0;font-size:12px}
+.ln{display:block;padding:0 14px;border-left:4px solid transparent;white-space:pre;transition:background .2s}
+.ln.on{background:rgba(111,155,255,.22);border-left-color:#8fb4ff}
+.say{min-height:3.2em;font-size:14.5px;color:var(--ink2);background:var(--panel);border-radius:8px;padding:8px 10px}
+.rows{display:flex;flex-direction:column;gap:3px;font-size:14px}
+.row{display:grid;grid-template-columns:16px 1fr 34px 66px 18px;gap:6px;align-items:center;padding:3px 6px;border-radius:6px;border:1.5px solid transparent}
+.row .ptr{color:var(--blue);font-weight:900;visibility:hidden}
+.row.cur{border-color:var(--blue);background:var(--blue-soft)}
+.row.cur .ptr{visibility:visible}
+.row .amt{text-align:right;font-variant-numeric:tabular-nums}
+.row .pd{font-size:12px;font-weight:700}
+.row .pd.y{color:var(--ok)}.row .pd.n{color:var(--bad)}
+.row .v{font-weight:900}
+.row.yes .v{color:var(--ok)}.row.no .v{color:var(--bad)}
+.row.no .nm{color:var(--muted);text-decoration:line-through}
+.box{border:2px dashed var(--line);border-radius:9px;padding:8px 10px;min-height:46px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.box .cap{font-family:var(--mono);font-size:12px;color:var(--muted);width:100%}
+.chip{display:inline-block;background:var(--blue);color:var(--on-blue);font-weight:700;font-size:13px;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.chip.new{animation:pop .3s ease}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.belt{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+.stn{font-family:var(--mono);font-size:11px;line-height:1.3;border:1.5px solid var(--line);border-radius:7px;padding:5px 2px;color:var(--ink2);background:var(--panel);overflow-wrap:anywhere;transition:all .2s}
+.stn.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+.track{position:relative;height:40px;margin:2px 0}
+.track::before{content:"";position:absolute;left:10%;right:10%;top:50%;border-top:3px dashed var(--line)}
+.mover{position:absolute;top:50%;left:10%;transform:translate(-50%,-50%);transition:left .35s ease,transform .35s ease,background .2s;background:var(--blue);color:var(--on-blue);font-weight:700;font-size:12.5px;padding:3px 9px;border-radius:99px;white-space:nowrap;z-index:2}
+.mover.jump{transition:none}
+.mover.s0{left:0!important;transform:translate(0,-50%)}
+.mover.s4{left:100%!important;transform:translate(-100%,-50%)}
+.mover.hide{display:none}
+.mover.drop{background:var(--bad);color:#fff;animation:fall .45s .45s forwards}
+@keyframes fall{to{transform:translate(-50%,40px) rotate(12deg);opacity:0}}
+.under{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:12px;min-height:54px}
+.bin{color:var(--bad);text-align:center;line-height:1.35}
+.tray{grid-column:4 / span 2;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.tray .chip{font-size:12px}
+.done{font-weight:700;color:var(--ok)}
+</style>
+<style>
+.q{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.q .qn{font-size:13px;font-weight:800;color:var(--blue);letter-spacing:.05em;text-transform:uppercase}
+.q .qt{font-weight:700}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:9px;padding:9px 12px;display:flex;gap:10px;align-items:flex-start}
+.opt:hover:not(:disabled){border-color:var(--blue);background:var(--blue-soft)}
+.opt .let{font-weight:800;color:var(--muted)}
+.opt code{display:block;flex:1;min-width:0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.why{font-size:15px;border-radius:9px;padding:10px 12px;background:var(--panel)}
+.why b.g{color:var(--ok)}.why b.r{color:var(--bad)}
+.q textarea{font-family:var(--mono);font-size:14px;width:100%;min-height:92px;border:1.5px solid var(--line);border-radius:9px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.score{align-self:flex-start;background:var(--ink);color:var(--bg);font-weight:800;border-radius:99px;padding:6px 16px;font-size:14px;font-variant-numeric:tabular-nums}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.kw span{font-size:12.5px;font-family:var(--mono);padding:2px 8px;border-radius:6px;border:1.5px solid var(--line);color:var(--muted)}
+.kw span.hit{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+</style>
+<style>
+.game{padding:16px;display:flex;flex-direction:column;gap:14px}
+.ticket{background:var(--warn-soft);border:2px dashed var(--warn);border-radius:10px;padding:12px 14px}
+.ticket .who{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--warn)}
+.ticket .ask{font-size:18px;font-weight:700}
+.linebox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px;min-height:58px}
+.fix{font-family:var(--mono);font-size:13px;color:var(--muted);padding:5px 8px;border:1.5px dashed var(--line);border-radius:7px}
+.arrow{color:var(--muted);font-weight:900}
+.st{font-family:var(--mono);font-size:13px;background:var(--blue-soft);color:var(--ink);border:1.5px solid var(--blue);border-radius:7px;padding:5px 9px}
+.st.inline::after{content:" ×";color:var(--muted)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool .st:disabled{opacity:.35;cursor:not-allowed}
+.small{font-size:13px;color:var(--muted)}
+.trace{font-family:var(--mono);font-size:13px;color:var(--ink2);overflow-x:auto;white-space:nowrap}
+.verdict{border-radius:10px;padding:12px 14px;font-size:15.5px}
+.verdict.win{background:var(--ok-soft);border:1.5px solid var(--ok)}
+.verdict.miss{background:var(--bad-soft);border:1.5px solid var(--bad)}
+.verdict.idle{background:var(--panel)}
+.stars{font-weight:800;font-variant-numeric:tabular-nums}
+.ord{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.ord span{border:1.5px solid var(--line);border-radius:7px;padding:2px 8px;background:var(--bg)}
+</style>
+<style>
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--code-bg);color:#9fb0cf;font-family:var(--mono);font-size:12.5px;padding:8px 14px;border-radius:10px 10px 0 0;border-bottom:1px solid #26324d}
+.codehead+pre{border-radius:0 0 10px 10px}
+.copy{background:transparent;color:#cfe0ff;border:1px solid #3a4a6e;border-radius:6px;font-size:12px;padding:3px 10px}
+details{border:1.5px solid var(--line);border-radius:12px;padding:0 16px}
+details summary{cursor:pointer;font-weight:800;padding:14px 0}
+details[open]{padding-bottom:16px}
+details .stack{gap:12px}
+ol.tasks{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:66ch}
+.out{background:var(--panel);border:1.5px solid var(--line);color:var(--ink)}
+</style>
+<style>
+/* Module 6 additions */
+.grp{display:flex;gap:12px;align-items:baseline;margin-top:18px}
+.grp .letter{font-family:var(--mono);font-weight:800;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 8px;font-size:14px}
+.cat{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cat>*{min-width:0}
+@media (max-width:760px){.cat{grid-template-columns:1fr}}
+.ex{border:1.5px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px;background:var(--bg)}
+.ex.wide{grid-column:1 / -1}
+.ex h4{margin:0;font-family:var(--mono);font-size:15px;color:var(--blue)}
+.ex p{font-size:15px;color:var(--ink2)}
+.ex pre{font-size:12.5px}
+.olabel{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:-4px}
+pre.res{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.watch{align-self:flex-start;background:none;border:1.5px solid var(--blue);color:var(--blue);border-radius:7px;font-size:13px;font-weight:700;padding:3px 10px}
+.watch:hover{background:var(--blue-soft)}
+.ghost{position:fixed;z-index:60;pointer-events:none;margin:0;left:0;top:0}
+.chip.sm{font-size:12px;padding:1px 7px}
+.chip.dish{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);font-weight:600}
+.chip.dish.on{border-color:var(--blue);background:var(--blue-soft)}
+.chip.dish.used{opacity:.45}
+.chip.tp{background:var(--ink);color:var(--bg)}
+.chip.bad{background:var(--bad);color:#fff}
+/* map vs flatMap */
+.fm{display:grid;grid-template-columns:1fr 150px 1.25fr;gap:12px;align-items:start}
+.fm>*{min-width:0}
+@media (max-width:760px){.fm{grid-template-columns:1fr}}
+.col h5{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tiffin{border:2.5px solid var(--warn);border-radius:10px;padding:6px 8px 8px;background:var(--warn-soft);display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;transition:border-color .3s,opacity .3s,background .3s}
+.tiffin .lid{width:100%;font-size:12.5px;font-weight:800;color:var(--warn);transition:transform .35s}
+.tiffin.open{border-style:dashed;background:transparent;opacity:.6}
+.tiffin.open .lid{transform:translateY(-4px) rotate(-6deg)}
+.tiffin.used{opacity:.35}
+.st2{border:2px solid var(--edge);border-radius:10px;padding:10px 8px;text-align:center;font-family:var(--mono);font-size:12px;background:var(--panel);min-height:90px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.st2.on{background:var(--blue-soft);border-color:var(--blue);color:var(--blue);font-weight:700}
+.outzone{border:2px dashed var(--line);border-radius:10px;padding:8px;min-height:150px;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.outzone .tiffin{margin:0;width:100%}
+.typebar{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--ink2)}
+.typebar b{font-family:var(--mono);color:var(--ink)}
+/* bins */
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bins.two{grid-template-columns:repeat(2,1fr)}
+.bins>*{min-width:0}
+@media (max-width:560px){.bins,.bins.two{grid-template-columns:1fr}}
+.bin2{border:2px solid var(--edge);border-radius:10px;padding:8px;min-height:92px;display:flex;flex-direction:column;gap:6px;background:var(--bg);animation:pop .3s ease}
+.bin2 .key{font-family:var(--mono);font-size:12.5px;font-weight:800;border-bottom:1.5px solid var(--line);padding-bottom:4px}
+.bin2 .val{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}
+.bin2 .val .num{font-size:28px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1}
+/* playground */
+.pgpick{display:flex;flex-wrap:wrap;gap:6px}
+.pgpick button{font-family:var(--mono);font-size:12.5px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:7px;padding:4px 9px}
+.pgpick button[aria-pressed="true"]{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+.counter{display:flex;flex-wrap:wrap;gap:5px}
+.target{border:2px dashed var(--line);border-radius:10px;padding:10px;min-height:150px}
+.bignum{font-size:46px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.1}
+.kv{font-family:var(--mono);font-size:13px;display:flex;gap:8px;padding:3px 6px;border-bottom:1px dashed var(--line);animation:pop .25s ease}
+.best{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.slot2{min-width:160px;min-height:34px;border:2px solid var(--ok);border-radius:8px;padding:4px 10px;font-weight:700;display:inline-flex;align-items:center}
+.joined{font-family:var(--mono);font-size:14px;line-height:1.9}
+.joined .w{background:var(--blue-soft);border-radius:4px;padding:1px 4px}
+.joined .sep{color:var(--warn);font-weight:800}
+/* game */
+.want{background:var(--panel);border:1.5px solid var(--line);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gopts>*{min-width:0}
+@media (max-width:640px){.gopts{grid-template-columns:1fr}}
+.gopts .opt code{font-size:12.5px}
+.prog{display:flex;gap:4px}
+.prog span{width:22px;height:8px;border-radius:4px;background:var(--line)}
+.prog span.ok{background:var(--ok)}.prog span.no{background:var(--bad)}.prog span.now{background:var(--blue)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="Course home"><img src="data:image/png;base64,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" alt="Pragra"></a>
+    <nav aria-label="Sections of this module">
+      <a href="#explanation">1 Explanation</a>
+      <a href="#animation">2 Animation</a>
+      <a href="#quiz">3 Quiz</a>
+      <a href="#game">4 Game</a>
+      <a href="#assignment">5 Assignment</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Java Functional Programming · Module 6 of 8</p>
+    <h1>Collectors, and map vs flatMap</h1>
+    <p class="lede">You can already filter and map a stream. Now you will learn how to finish it: put the results in a list, a map, a single number, or neat groups. You will also learn the one difference between map and flatMap that confuses almost everyone.</p>
+    <div class="meta">
+      <span class="pill">About 90 minutes</span>
+      <span class="pill">Java 17 or newer</span>
+      <span class="pill">Code: the class repo, atinsingh/functional</span>
+    </div>
+    <div class="goals">
+      <h2>After this module you will be able to</h2>
+      <ol>
+        <li>Explain the difference between <code>map</code> and <code>flatMap</code>, and spot when you need flatMap.</li>
+        <li>Collect a stream into a List, a Set, a Map, or one String.</li>
+        <li>Count, add up, average, and find the biggest or smallest item with a collector.</li>
+        <li>Put items into groups with <code>groupingBy</code> and <code>partitioningBy</code>.</li>
+        <li>Use a second collector to decide what goes inside each group.</li>
+      </ol>
+    </div>
+    <ol class="road" aria-label="Course map">
+      <li>1 Why functional</li><li>2 Lambdas</li><li>3 Functional interfaces</li><li>4 Method references</li><li>5 Streams basics</li><li class="here">6 Streams advanced</li><li>7 Optional</li><li>8 All together + capstone</li>
+    </ol>
+  </div>
+</section>
+
+<section class="part" id="explanation">
+  <div class="wrap stack">
+    <div>
+      <p class="eyebrow">Section 1 · Explanation</p>
+      <h2>The end of the line</h2>
+    </div>
+
+    <div class="story prose">
+      <p>It is closing time at the restaurant. Maria wants a few answers before she goes home. How many veg dishes do we have? What should the menu board say? What is our cheapest dish? Which dishes go on which shelf?</p>
+      <p style="margin-top:10px">All of these start the same way: take the 20 dishes from <code>DishSupplier.dishes()</code> and send them down a stream. The only thing that changes is the <b>last step</b>, where the results get packed up. That last step is called a <b>collector</b>.</p>
+    </div>
+
+    <p class="prose">Before we get to collectors, there is one more tool you need for the middle of the line: <code>flatMap</code>. Let's start there.</p>
+
+    <p class="prose"><b>Quick reminder.</b> On this page you will see <code>Dish::getName</code>. That is a method reference from Module 4. It is the short way to write <code>d -&gt; d.getName()</code>. Every example also uses these imports:</p>
+    <pre class="java"><code>import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.*;</code></pre>
+
+    <h3>Part 1 · map vs flatMap</h3>
+    <p class="prose">Every <code>Dish</code> has a list of ingredients. Think of each dish as a tiffin box with four things inside.</p>
+    <ul class="prose" style="margin:0;padding-left:22px">
+      <li><b>map</b> swaps each item for one new thing. Ask for the ingredients and you get back the tiffin boxes, still closed. Three dishes in, three lists out.</li>
+      <li><b>flatMap</b> opens every box and puts what is inside on one plate. Three dishes in, twelve ingredients out.</li>
+    </ul>
+    <p class="prose">Here is a simple rule. If your lambda returns a list or a stream, and you want the things <i>inside</i> it, use flatMap.</p>
+
+    <div class="lab" id="fmDemo">
+      <div class="labbar">
+        <button class="btn" id="fmMap" type="button">Run map</button>
+        <button class="btn" id="fmFlat" type="button">Run flatMap</button>
+        <span class="seeit">Watch · Tiffin boxes</span>
+      </div>
+      <div class="dbody">
+        <div class="fm">
+          <div class="col"><h5>dishes.stream().limit(3)</h5><div id="fmSrc"></div></div>
+          <div class="col"><h5>station</h5><div class="st2" id="fmSt">press a button</div></div>
+          <div class="col"><h5>what comes out</h5><div class="outzone" id="fmOut"></div></div>
+        </div>
+        <div class="typebar"><span>Items out: <b id="fmCount">0</b></span><span>Type: <b id="fmType">?</b></span></div>
+        <pre class="res" id="fmPrint">The printed result will show here.</pre>
+        <p class="msg" id="fmMsg">Run map first, then flatMap, and compare what comes out.</p>
+      </div>
+    </div>
+
+    <p class="prose">Now the same idea as real code. Every output below came from running the code on the 20 dishes in the class repo.</p>
+    <div class="cat"><div class="ex" id="ex-m1"><h4>map: one thing in, one thing out</h4><p>Each dish becomes its ingredient list. Three dishes in, three lists out. You get a list of lists.</p><pre class="java"><code>List&lt;List&lt;String&gt;&gt; boxes = dishes.stream()
+    .limit(3)
+    .map(Dish::getIngredients)
+    .toList();
+System.out.println(boxes);</code></pre><div class="olabel">Output</div><pre class="res">[[Paneer, Yogurt, Bell pepper, Garam masala], [Chickpeas, Tomato, Onion, Cumin], [Basmati rice, Carrot, Peas, Mint]]</pre></div><div class="ex" id="ex-m2"><h4>flatMap: open each box and pour it out</h4><p>flatMap opens every list and puts the ingredients on the line one by one. Three dishes in, twelve ingredients out.</p><pre class="java"><code>List&lt;String&gt; loose = dishes.stream()
+    .limit(3)
+    .flatMap(d -&gt; d.getIngredients().stream())
+    .toList();
+System.out.println(loose);</code></pre><div class="olabel">Output</div><pre class="res">[Paneer, Yogurt, Bell pepper, Garam masala, Chickpeas, Tomato, Onion, Cumin, Basmati rice, Carrot, Peas, Mint]</pre></div><div class="ex" id="ex-m3"><h4>The common mistake: a stream inside a stream</h4><p>If you use map and return a stream, you get a stream of streams. Printing it shows a strange object name, not your ingredients. That is the sign you needed flatMap.</p><pre class="java"><code>List&lt;Stream&lt;String&gt;&gt; mistake = dishes.stream()
+    .limit(1)
+    .map(d -&gt; d.getIngredients().stream())
+    .toList();
+System.out.println(mistake);</code></pre><div class="olabel">Output</div><pre class="res">[java.util.stream.ReferencePipeline$Head@66d3c617]</pre><p class="small">The text after @ is a memory address, so your run will show a different one.</p></div><div class="ex" id="ex-m4"><h4>How many different ingredients are on the menu?</h4><p>flatMap gives us every ingredient from every dish. distinct removes repeats. Then we count.</p><pre class="java"><code>long total = dishes.stream()
+    .flatMap(d -&gt; d.getIngredients().stream())
+    .count();
+long unique = dishes.stream()
+    .flatMap(d -&gt; d.getIngredients().stream())
+    .distinct()
+    .count();
+System.out.println(total + &quot; ingredients in total, &quot; + unique + &quot; different ones&quot;);</code></pre><div class="olabel">Output</div><pre class="res">80 ingredients in total, 60 different ones</pre></div><div class="ex wide" id="ex-m5"><h4>Which ingredients are used most?</h4><p>flatMap first, then group the ingredients and count them. Here we print the ones used in three dishes or more.</p><pre class="java"><code>Map&lt;String, Long&gt; uses = dishes.stream()
+    .flatMap(d -&gt; d.getIngredients().stream())
+    .collect(groupingBy(i -&gt; i, counting()));
+uses.entrySet().stream()
+    .filter(e -&gt; e.getValue() &gt;= 3)
+    .sorted(Map.Entry.comparingByKey())
+    .forEach(e -&gt; System.out.println(e.getKey() + &quot; is in &quot; + e.getValue() + &quot; dishes&quot;));</code></pre><div class="olabel">Output</div><pre class="res">Butter is in 4 dishes
+Chicken is in 3 dishes
+Onion is in 3 dishes
+Tomato is in 3 dishes</pre></div></div>
+
+    <h3>Part 2 · collect(): the packing station</h3>
+    <p class="prose">A stream ends with a terminal step. You already know some: <code>count()</code>, <code>forEach()</code>, <code>toList()</code>. The most flexible one is <code>collect(...)</code>. You hand it a collector, and the collector decides how to pack the results.</p>
+    <p class="prose">There are many collectors, but they come in three families:</p>
+    <ul class="prose" style="margin:0;padding-left:22px">
+      <li><b>A. Into a collection.</b> A List, a Set or a Map.</li>
+      <li><b>B. Into one value.</b> A count, a total, an average, the biggest item, one String.</li>
+      <li><b>C. Into groups.</b> Shelves of items, like veg on one shelf and non-veg on another.</li>
+    </ul>
+    <p class="prose">Want to watch any of these happen? Press <b>Watch it</b> on a card, or jump to the packing station in Section 2.</p>
+
+    <div class="grp"><span class="letter">A</span><h3 style="margin:0">Into a collection</h3></div>
+    <div class="cat"><div class="ex" id="ex-a1"><h4>toList()</h4><p>Puts every item into a List, in the same order. Since Java 16 you can also write .toList() at the end of the stream. That version gives you a list you cannot change.</p><pre class="java"><code>List&lt;String&gt; vegNames = dishes.stream()
+    .filter(d -&gt; d.getDishType() == DishType.VEG)
+    .map(Dish::getName)
+    .collect(toList());
+System.out.println(vegNames);</code></pre><div class="olabel">Output</div><pre class="res">[Paneer Tikka, Chana Masala, Vegetable Biryani, Masala Dosa, Dal Makhani, Margherita Pizza, Mushroom Risotto]</pre><button class="watch" type="button" data-watch="toList">Watch it</button></div><div class="ex" id="ex-a2"><h4>toSet()</h4><p>Puts items into a Set, so repeats disappear. 20 dishes, but only 3 types. A HashSet keeps no order, so yours may print in a different order.</p><pre class="java"><code>Set&lt;DishType&gt; types = dishes.stream()
+    .map(Dish::getDishType)
+    .collect(toSet());
+System.out.println(types);</code></pre><div class="olabel">Output</div><pre class="res">[VEGAN, NON_VEG, VEG]</pre><p class="small">Your order may differ.</p><button class="watch" type="button" data-watch="toSet">Watch it</button></div><div class="ex" id="ex-a3"><h4>toCollection(TreeSet::new)</h4><p>You choose the kind of collection. A TreeSet keeps things sorted, so the names come out A to Z.</p><pre class="java"><code>TreeSet&lt;String&gt; sortedVeg = dishes.stream()
+    .filter(d -&gt; d.getDishType() == DishType.VEG)
+    .map(Dish::getName)
+    .collect(toCollection(TreeSet::new));
+System.out.println(sortedVeg);</code></pre><div class="olabel">Output</div><pre class="res">[Chana Masala, Dal Makhani, Margherita Pizza, Masala Dosa, Mushroom Risotto, Paneer Tikka, Vegetable Biryani]</pre></div><div class="ex" id="ex-a4"><h4>toUnmodifiableList()</h4><p>Gives a list that nobody can change. If someone tries to add to it, Java throws an error.</p><pre class="java"><code>List&lt;String&gt; fixed = dishes.stream()
+    .map(Dish::getName)
+    .limit(3)
+    .collect(toUnmodifiableList());
+System.out.println(fixed);
+try {
+    fixed.add(&quot;Samosa&quot;);
+} catch (UnsupportedOperationException e) {
+    System.out.println(&quot;Cannot add: this list is locked&quot;);
+}</code></pre><div class="olabel">Output</div><pre class="res">[Paneer Tikka, Chana Masala, Vegetable Biryani]
+Cannot add: this list is locked</pre></div><div class="ex" id="ex-a5"><h4>toMap(key, value)</h4><p>Builds a Map. You say what the key is and what the value is. Here the key is the name and the value is the price.</p><pre class="java"><code>Map&lt;String, Double&gt; priceOf = dishes.stream()
+    .filter(d -&gt; d.getDishType() == DishType.VEG)
+    .collect(toMap(Dish::getName, Dish::getPrice));
+System.out.println(priceOf.get(&quot;Masala Dosa&quot;));
+System.out.println(priceOf.size() + &quot; dishes in the map&quot;);</code></pre><div class="olabel">Output</div><pre class="res">11.49
+7 dishes in the map</pre><button class="watch" type="button" data-watch="toMap">Watch it</button></div><div class="ex wide" id="ex-a6"><h4>toMap with a merge rule</h4><p>A Map cannot hold the same key twice. If two items get the same key, toMap throws an error. Add a third argument that says how to join the two values.</p><pre class="java"><code>try {
+    dishes.stream().collect(toMap(Dish::getDishType, Dish::getName));
+} catch (IllegalStateException e) {
+    System.out.println(&quot;Error: &quot; + e.getMessage());
+}
+Map&lt;DishType, String&gt; cheapByType = dishes.stream()
+    .filter(d -&gt; d.getPrice() &lt; 14)
+    .collect(toMap(Dish::getDishType, Dish::getName, (a, b) -&gt; a + &quot; + &quot; + b));
+System.out.println(cheapByType);</code></pre><div class="olabel">Output</div><pre class="res">Error: Duplicate key VEG (attempted merging values Paneer Tikka and Chana Masala)
+{VEGAN=Falafel Wrap, NON_VEG=Turkey Sandwich + Chicken Shawarma, VEG=Chana Masala + Vegetable Biryani + Masala Dosa + Dal Makhani}</pre><p class="small">A HashMap keeps no order, so your run may list the types differently.</p></div></div>
+
+    <div class="grp"><span class="letter">B</span><h3 style="margin:0">Into one value</h3></div>
+    <div class="cat"><div class="ex" id="ex-b1"><h4>counting()</h4><p>Counts the items. On its own it does the same job as .count(). It becomes really useful inside groupingBy, as you will see below.</p><pre class="java"><code>long vegCount = dishes.stream()
+    .filter(d -&gt; d.getDishType() == DishType.VEG)
+    .collect(counting());
+System.out.println(vegCount);</code></pre><div class="olabel">Output</div><pre class="res">7</pre><button class="watch" type="button" data-watch="counting">Watch it</button></div><div class="ex" id="ex-b2"><h4>summingInt / summingDouble</h4><p>Adds up one number from every item. Here, the calories of all veg dishes.</p><pre class="java"><code>int vegCalories = dishes.stream()
+    .filter(d -&gt; d.getDishType() == DishType.VEG)
+    .collect(summingInt(Dish::getCalories));
+System.out.println(vegCalories);</code></pre><div class="olabel">Output</div><pre class="res">3160</pre><button class="watch" type="button" data-watch="summingInt">Watch it</button></div><div class="ex" id="ex-b3"><h4>averagingDouble / averagingInt</h4><p>Works out the average. The answer is always a double, even when you average whole numbers.</p><pre class="java"><code>double avgRating = dishes.stream()
+    .filter(d -&gt; d.getDishType() == DishType.VEG)
+    .collect(averagingDouble(Dish::getRating));
+System.out.println(avgRating);</code></pre><div class="olabel">Output</div><pre class="res">4.571428571428571</pre><button class="watch" type="button" data-watch="averagingDouble">Watch it</button></div><div class="ex wide" id="ex-b4"><h4>summarizingInt</h4><p>Count, sum, smallest, average and largest, all in one go.</p><pre class="java"><code>IntSummaryStatistics stats = dishes.stream()
+    .collect(summarizingInt(Dish::getCalories));
+System.out.println(stats);
+System.out.println(&quot;Lightest dish: &quot; + stats.getMin() + &quot; calories&quot;);</code></pre><div class="olabel">Output</div><pre class="res">IntSummaryStatistics{count=20, sum=10360, min=320, average=518.000000, max=820}
+Lightest dish: 320 calories</pre></div><div class="ex" id="ex-b5"><h4>minBy / maxBy</h4><p>Finds the smallest or largest item, using the comparison you give it. The answer comes in an Optional, because the stream could be empty.</p><pre class="java"><code>Optional&lt;Dish&gt; cheapest = dishes.stream()
+    .collect(minBy(comparing(Dish::getPrice)));
+Optional&lt;Dish&gt; heaviest = dishes.stream()
+    .collect(maxBy(comparing(Dish::getCalories)));
+System.out.println(cheapest.get().getName() + &quot;, &quot; + cheapest.get().getPrice());
+System.out.println(heaviest.get().getName() + &quot;, &quot; + heaviest.get().getCalories() + &quot; calories&quot;);</code></pre><div class="olabel">Output</div><pre class="res">Turkey Sandwich, 9.99
+Fish and Chips, 820 calories</pre><button class="watch" type="button" data-watch="maxBy">Watch it</button></div><div class="ex" id="ex-b6"><h4>joining()</h4><p>Glues Strings together into one String. It has three forms: no separator, a separator, or a separator plus a start and an end.</p><pre class="java"><code>List&lt;String&gt; few = List.of(&quot;Masala Dosa&quot;, &quot;Dal Makhani&quot;, &quot;Paneer Tikka&quot;);
+System.out.println(few.stream().collect(joining()));
+System.out.println(few.stream().collect(joining(&quot;, &quot;)));
+System.out.println(few.stream().collect(joining(&quot;, &quot;, &quot;Today: &quot;, &quot;.&quot;)));</code></pre><div class="olabel">Output</div><pre class="res">Masala DosaDal MakhaniPaneer Tikka
+Masala Dosa, Dal Makhani, Paneer Tikka
+Today: Masala Dosa, Dal Makhani, Paneer Tikka.</pre><button class="watch" type="button" data-watch="joining">Watch it</button></div><div class="ex" id="ex-b7"><h4>reducing</h4><p>The general tool behind sums and counts. Start value, what to take from each item, and how to combine two values.</p><pre class="java"><code>int allCalories = dishes.stream()
+    .collect(reducing(0, Dish::getCalories, Integer::sum));
+System.out.println(allCalories);</code></pre><div class="olabel">Output</div><pre class="res">10360</pre></div><div class="ex" id="ex-b8"><h4>teeing (Java 12+)</h4><p>Sends the items to two collectors at the same time, then joins the two answers. Here, the cheapest and the dearest dish in one pass.</p><pre class="java"><code>String range = dishes.stream()
+    .collect(teeing(
+        minBy(comparing(Dish::getPrice)),
+        maxBy(comparing(Dish::getPrice)),
+        (min, max) -&gt; min.get().getName() + &quot; to &quot; + max.get().getName()));
+System.out.println(range);</code></pre><div class="olabel">Output</div><pre class="res">Turkey Sandwich to Grilled Salmon</pre></div></div>
+
+    <div class="grp"><span class="letter">C</span><h3 style="margin:0">Into groups</h3></div>
+    <p class="prose"><code>groupingBy</code> is the collector you will use most at work. It takes a <b>classifier</b>, a lambda that says which shelf each item goes on. You can also give it a <b>second collector</b>. The second collector decides what ends up on each shelf. Try it here first.</p>
+
+    <div class="lab" id="dsDemo">
+      <div class="labbar"><span class="seeit">Try it · The second collector decides what goes on each shelf</span></div>
+      <div class="dbody">
+        <pre class="java"><code id="dsCode"></code></pre>
+        <div class="pgpick" id="dsPick" role="group" aria-label="Choose the second collector"></div>
+        <div class="bins" id="dsBins"></div>
+        <p class="msg" id="dsMsg"></p>
+      </div>
+    </div>
+
+    <div class="cat"><div class="ex" id="ex-c1"><h4>groupingBy(classifier)</h4><p>Sorts items into groups, like putting dishes on different shelves. You get a Map: the key is the shelf, the value is a List of what is on it.</p><pre class="java"><code>Map&lt;DishType, List&lt;Dish&gt;&gt; byType = dishes.stream()
+    .collect(groupingBy(Dish::getDishType));
+System.out.println(byType.keySet());
+System.out.println(byType.get(DishType.VEGAN));</code></pre><div class="olabel">Output</div><pre class="res">[VEGAN, NON_VEG, VEG]
+[Dish(name=Falafel Wrap, calories=440, price=10.99, rating=4.2, ingredients=[Chickpeas, Pita, Tahini, Lettuce], dishType=VEGAN)]</pre><p class="small">Only the VEGAN shelf is printed here, because it has just one dish.</p><button class="watch" type="button" data-watch="groupingBy">Watch it</button></div><div class="ex" id="ex-c2"><h4>groupingBy + counting()</h4><p>Add a second collector and it decides what goes on each shelf. Here, just a count. This one comes up in interviews a lot.</p><pre class="java"><code>Map&lt;DishType, Long&gt; countByType = dishes.stream()
+    .collect(groupingBy(Dish::getDishType, counting()));
+System.out.println(countByType);</code></pre><div class="olabel">Output</div><pre class="res">{VEGAN=1, NON_VEG=12, VEG=7}</pre><p class="small">A HashMap keeps no order, so your run may list the types differently.</p><button class="watch" type="button" data-watch="groupingBy + counting">Watch it</button></div><div class="ex" id="ex-c3"><h4>groupingBy + mapping(...)</h4><p>Keep only the names on each shelf, not the whole dish.</p><pre class="java"><code>Map&lt;DishType, List&lt;String&gt;&gt; namesByType = dishes.stream()
+    .collect(groupingBy(Dish::getDishType, mapping(Dish::getName, toList())));
+System.out.println(namesByType.get(DishType.VEG));</code></pre><div class="olabel">Output</div><pre class="res">[Paneer Tikka, Chana Masala, Vegetable Biryani, Masala Dosa, Dal Makhani, Margherita Pizza, Mushroom Risotto]</pre><button class="watch" type="button" data-watch="groupingBy + mapping">Watch it</button></div><div class="ex" id="ex-c4"><h4>groupingBy + averagingDouble</h4><p>The average rating of each type.</p><pre class="java"><code>Map&lt;DishType, Double&gt; avgByType = dishes.stream()
+    .collect(groupingBy(Dish::getDishType, averagingDouble(Dish::getRating)));
+avgByType.forEach((type, avg) -&gt; System.out.printf(&quot;%s %.2f%n&quot;, type, avg));</code></pre><div class="olabel">Output</div><pre class="res">VEGAN 4.20
+NON_VEG 4.55
+VEG 4.57</pre><p class="small">Your order may differ.</p></div><div class="ex" id="ex-c5"><h4>Your own groups, kept in order with TreeMap</h4><p>The classifier can be any lambda. Here we make price bands. Passing TreeMap::new keeps the keys sorted.</p><pre class="java"><code>Map&lt;String, Long&gt; bands = dishes.stream()
+    .collect(groupingBy(
+        d -&gt; d.getPrice() &lt; 12 ? &quot;Budget&quot; : d.getPrice() &lt;= 17 ? &quot;Mid&quot; : &quot;Premium&quot;,
+        TreeMap::new,
+        counting()));
+System.out.println(bands);</code></pre><div class="olabel">Output</div><pre class="res">{Budget=3, Mid=9, Premium=8}</pre></div><div class="ex" id="ex-c6"><h4>groupingBy + collectingAndThen</h4><p>collectingAndThen runs one more step after a collector finishes. Here we take the dearest dish of each type and keep only its name.</p><pre class="java"><code>Map&lt;DishType, String&gt; priciest = dishes.stream()
+    .collect(groupingBy(Dish::getDishType,
+        collectingAndThen(maxBy(comparing(Dish::getPrice)), d -&gt; d.get().getName())));
+System.out.println(priciest.get(DishType.VEG) + &quot; / &quot; + priciest.get(DishType.NON_VEG));</code></pre><div class="olabel">Output</div><pre class="res">Mushroom Risotto / Grilled Salmon</pre></div><div class="ex wide" id="ex-c7"><h4>filtering (Java 9+) vs filter first</h4><p>Both keep dishes rated 4.7 or more. Look at VEGAN. With filtering, the VEGAN shelf stays, but empty. With filter first, the VEGAN shelf is gone.</p><pre class="java"><code>Map&lt;DishType, List&lt;String&gt;&gt; keepShelves = dishes.stream()
+    .collect(groupingBy(Dish::getDishType, TreeMap::new,
+        filtering(d -&gt; d.getRating() &gt;= 4.7, mapping(Dish::getName, toList()))));
+Map&lt;DishType, List&lt;String&gt;&gt; loseShelves = dishes.stream()
+    .filter(d -&gt; d.getRating() &gt;= 4.7)
+    .collect(groupingBy(Dish::getDishType, TreeMap::new, mapping(Dish::getName, toList())));
+System.out.println(keepShelves.get(DishType.VEGAN) + &quot; vs &quot; + loseShelves.get(DishType.VEGAN));
+System.out.println(keepShelves.keySet() + &quot; vs &quot; + loseShelves.keySet());</code></pre><div class="olabel">Output</div><pre class="res">[] vs null
+[VEG, NON_VEG, VEGAN] vs [VEG, NON_VEG]</pre></div><div class="ex" id="ex-c8"><h4>flatMapping (Java 9+)</h4><p>flatMap, but inside a group. Every ingredient used by veg dishes, sorted, with no repeats.</p><pre class="java"><code>Map&lt;DishType, TreeSet&lt;String&gt;&gt; ingredientsByType = dishes.stream()
+    .collect(groupingBy(Dish::getDishType,
+        flatMapping(d -&gt; d.getIngredients().stream(), toCollection(TreeSet::new))));
+System.out.println(ingredientsByType.get(DishType.VEGAN));
+System.out.println(ingredientsByType.get(DishType.VEG).size() + &quot; different veg ingredients&quot;);</code></pre><div class="olabel">Output</div><pre class="res">[Chickpeas, Lettuce, Pita, Tahini]
+26 different veg ingredients</pre></div><div class="ex wide" id="ex-c9"><h4>partitioningBy</h4><p>A groupingBy with exactly two shelves: true and false. Both shelves are always there, even if one is empty.</p><pre class="java"><code>Map&lt;Boolean, List&lt;String&gt;&gt; under15 = dishes.stream()
+    .collect(partitioningBy(d -&gt; d.getPrice() &lt; 15, mapping(Dish::getName, toList())));
+Map&lt;Boolean, Long&gt; howMany = dishes.stream()
+    .collect(partitioningBy(d -&gt; d.getPrice() &lt; 15, counting()));
+System.out.println(howMany);
+System.out.println(under15.get(true));</code></pre><div class="olabel">Output</div><pre class="res">{false=11, true=9}
+[Paneer Tikka, Chana Masala, Vegetable Biryani, Masala Dosa, Dal Makhani, Falafel Wrap, Turkey Sandwich, Pork Tacos, Chicken Shawarma]</pre><button class="watch" type="button" data-watch="partitioningBy">Watch it</button></div><div class="ex wide" id="ex-c10"><h4>A group inside a group</h4><p>The second collector can be another groupingBy. First by type, then by rating band.</p><pre class="java"><code>Map&lt;DishType, Map&lt;String, Long&gt;&gt; nested = dishes.stream()
+    .collect(groupingBy(Dish::getDishType, TreeMap::new,
+        groupingBy(d -&gt; d.getRating() &gt;= 4.7 ? &quot;Top&quot; : &quot;Good&quot;, TreeMap::new, counting())));
+System.out.println(nested);</code></pre><div class="olabel">Output</div><pre class="res">{VEG={Good=4, Top=3}, NON_VEG={Good=8, Top=4}, VEGAN={Good=1}}</pre></div></div>
+
+    <h3>Cheat sheet</h3>
+    <div class="tablebox">
+      <table class="plain">
+        <thead><tr><th>You want</th><th>Use</th><th>You get</th></tr></thead>
+        <tbody>
+          <tr><td>The things inside each list, one by one</td><td><code>flatMap(d -&gt; d.getIngredients().stream())</code></td><td><code>Stream&lt;String&gt;</code></td></tr>
+          <tr><td>A list</td><td><code>toList()</code>, <code>toUnmodifiableList()</code></td><td><code>List&lt;T&gt;</code></td></tr>
+          <tr><td>No repeats</td><td><code>toSet()</code>, <code>toCollection(TreeSet::new)</code></td><td><code>Set&lt;T&gt;</code></td></tr>
+          <tr><td>Look up by a key</td><td><code>toMap(key, value)</code>, add a merge rule if keys repeat</td><td><code>Map&lt;K, V&gt;</code></td></tr>
+          <tr><td>One sentence</td><td><code>joining(", ")</code></td><td><code>String</code></td></tr>
+          <tr><td>How many, total, average</td><td><code>counting()</code>, <code>summingInt</code>, <code>averagingDouble</code>, <code>summarizingInt</code></td><td><code>Long</code>, <code>Integer</code>, <code>Double</code>, statistics</td></tr>
+          <tr><td>The biggest or smallest</td><td><code>maxBy(comparing(...))</code>, <code>minBy(...)</code></td><td><code>Optional&lt;T&gt;</code></td></tr>
+          <tr><td>Two answers in one pass</td><td><code>teeing(c1, c2, merger)</code></td><td>whatever the merger returns</td></tr>
+          <tr><td>Shelves</td><td><code>groupingBy(classifier)</code></td><td><code>Map&lt;K, List&lt;T&gt;&gt;</code></td></tr>
+          <tr><td>Shelves with something else on them</td><td><code>groupingBy(classifier, secondCollector)</code></td><td><code>Map&lt;K, whatever the second gives&gt;</code></td></tr>
+          <tr><td>Yes and no shelves</td><td><code>partitioningBy(test)</code></td><td><code>Map&lt;Boolean, List&lt;T&gt;&gt;</code></td></tr>
+          <tr><td>One more step at the end</td><td><code>collectingAndThen(collector, finisher)</code></td><td>whatever the finisher returns</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sum prose">
+      <b>What you learned</b>
+      <ul>
+        <li><code>map</code> gives one thing for each item. <code>flatMap</code> opens lists and gives you what is inside.</li>
+        <li>If you see a list of lists, or a strange <code>ReferencePipeline</code> when you print, you probably needed flatMap.</li>
+        <li><code>collect</code> is the packing station. Collectors pack into a collection, one value, or groups.</li>
+        <li><code>groupingBy</code> plus a second collector answers most report questions in one line.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="animation">
+  <div class="wrap stack">
+    <div>
+      <p class="eyebrow">Section 2 · Animation</p>
+      <h2>The packing station</h2>
+      <p class="sub">Eight dishes are waiting on the counter. Pick a collector and press Play. Watch where each dish goes, and what comes out at the end.</p>
+    </div>
+    <div class="lab" id="pg">
+      <div class="labbar">
+        <button class="btn" id="pgPlay" type="button">Play</button>
+        <button class="btn ghost" id="pgReset" type="button">Reset</button>
+        <label for="pgSpeed">Speed
+          <select id="pgSpeed"><option value="1.6">Slow</option><option value="1" selected>Normal</option><option value="0.55">Fast</option></select>
+        </label>
+      </div>
+      <div class="dbody">
+        <div class="pgpick" id="pgPick" role="group" aria-label="Choose a collector"></div>
+        <pre class="java"><code id="pgCode"></code></pre>
+        <div><div class="rowlabel" style="margin-bottom:5px">On the counter (8 dishes from DishSupplier)</div><div class="counter" id="pgCounter"></div></div>
+        <div class="target" id="pgTarget"></div>
+        <div><div class="olabel">Printed result</div><pre class="res" id="pgOut" style="margin-top:8px">Press Play.</pre></div>
+        <p class="msg" id="pgMsg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="quiz">
+  <div class="wrap stack">
+    <div>
+      <p class="eyebrow">Section 3 · Quiz</p>
+      <h2>Check what stuck</h2>
+      <p class="sub">Seven quick questions, and two where you write the answer yourself. Got one wrong? No problem. Read the reason and move on.</p>
+    </div>
+    <div class="stack" id="quizBox"></div>
+    <div class="score" id="quizScore" aria-live="polite">Score: 0 of 7</div>
+  </div>
+</section>
+
+<section class="part" id="game">
+  <div class="wrap stack">
+    <div>
+      <p class="eyebrow">Section 4 · Game</p>
+      <h2>Match the output</h2>
+      <p class="sub">Each round shows a result that Maria wants. Pick the code that gives exactly that result. Eight rounds. Every output is real, from the 20 dishes in the class repo.</p>
+    </div>
+    <div class="lab">
+      <div class="labbar">
+        <b id="gRound">Round 1 of 8</b>
+        <div class="prog" id="gProg" aria-hidden="true"></div>
+        <span class="stars" id="gScore" style="margin-left:auto">Score: 0</span>
+      </div>
+      <div class="game">
+        <div class="ticket"><div class="who">Maria wants</div><div class="ask" id="gAsk"></div></div>
+        <div><div class="olabel">The result should look like this</div><pre class="want" id="gWant" style="margin-top:8px"></pre></div>
+        <div><div class="small" style="margin-bottom:6px">Pick the code. Every option starts with <code>dishes.stream()</code></div><div class="gopts" id="gOpts"></div></div>
+        <div class="verdict idle" id="gVerdict" aria-live="polite">Pick one option.</div>
+        <div><button class="btn" id="gNext" type="button" hidden>Next round</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="assignment">
+  <div class="wrap stack">
+    <div>
+      <p class="eyebrow">Section 5 · Assignment</p>
+      <h2>Menu stats</h2>
+      <p class="sub">About 40 minutes. One new file in the class repo. It uses the same <code>Dish</code> and <code>DishSupplier</code> you already have.</p>
+    </div>
+
+    <div class="story prose">
+      <p>Maria wants a weekly report about the menu. The file already prints the report. Every method returns an empty answer for now. Your job is to fill in each method with one stream that ends in a collector.</p>
+    </div>
+
+    <p class="prose"><b>Where the file goes.</b> Save the starter as <code>MenuStats.java</code> in <code>src/main/java</code>, next to <code>TestPractice.java</code>. Run its <code>main</code> method. Do not change <code>main</code>.</p>
+
+    <h3>Your tasks</h3>
+    <ol class="tasks">
+      <li><b>Menu line.</b> <code>menuLine</code> returns <code>"Menu: Paneer Tikka, Chana Masala, ... ."</code>. Use <code>joining</code> with a start and an end.</li>
+      <li><b>Count by type.</b> <code>countByType</code> returns how many dishes of each type. Pass <code>TreeMap::new</code> so the types print in the same order every time.</li>
+      <li><b>Average price by type.</b> Same shape as Task 2, with a different second collector.</li>
+      <li><b>All ingredients.</b> <code>allIngredients</code> returns every ingredient on the menu, no repeats, A to Z. You will need flatMap.</li>
+      <li><b>Light and heavy.</b> <code>lightAndHeavy</code> splits the dish names into under 500 calories (true) and the rest (false).</li>
+      <li><b>Priciest by type.</b> <code>priciestByType</code> returns the name of the most expensive dish of each type. Hint: <code>collectingAndThen</code>.</li>
+      <li><b>Most used ingredient (stretch).</b> Which ingredient appears in the most dishes? Hint: flatMap, then group and count, then find the biggest count.</li>
+    </ol>
+
+    <h3>Starter code</h3>
+    <div>
+      <div class="codehead"><span>MenuStats.java (starter)</span><button class="copy" type="button" data-copy="starter">Copy</button></div>
+      <pre class="java"><code id="starter">import java.util.*;
+
+import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.*;
+
+/**
+ * Module 6 assignment: Menu Stats (STARTER).
+ * Put this file in src/main/java, next to TestPractice.java, and run main.
+ *
+ * Every method below returns an empty answer. Replace each TODO with ONE stream
+ * that ends in .collect(...) (Task 4 may end in .toList()). Do not change main.
+ */
+public class MenuStats {
+
+    // TASK 1: "Menu: name, name, name." in menu order.
+    static String menuLine(List&lt;Dish&gt; dishes) {
+        return ""; // TODO: map to names, then joining(", ", "Menu: ", ".")
+    }
+
+    // TASK 2: how many dishes of each type? Use a TreeMap so the order is stable.
+    static Map&lt;DishType, Long&gt; countByType(List&lt;Dish&gt; dishes) {
+        return new TreeMap&lt;&gt;(); // TODO: groupingBy(type, TreeMap::new, counting())
+    }
+
+    // TASK 3: the average price of each type.
+    static Map&lt;DishType, Double&gt; averagePriceByType(List&lt;Dish&gt; dishes) {
+        return new TreeMap&lt;&gt;(); // TODO: groupingBy with averagingDouble
+    }
+
+    // TASK 4: every ingredient on the menu, no repeats, A to Z.
+    static List&lt;String&gt; allIngredients(List&lt;Dish&gt; dishes) {
+        return List.of(); // TODO: flatMap the ingredient lists, then distinct and sorted
+    }
+
+    // TASK 5: names of dishes under 500 calories (true) and the rest (false).
+    static Map&lt;Boolean, List&lt;String&gt;&gt; lightAndHeavy(List&lt;Dish&gt; dishes) {
+        return new HashMap&lt;&gt;(); // TODO: partitioningBy calories &lt; 500, keep only the names
+    }
+
+    // TASK 6: the name of the most expensive dish of each type.
+    static Map&lt;DishType, String&gt; priciestByType(List&lt;Dish&gt; dishes) {
+        return new TreeMap&lt;&gt;(); // TODO: groupingBy with collectingAndThen(maxBy(...), ...)
+    }
+
+    // TASK 7 (stretch): the ingredient used in the most dishes.
+    static String mostUsedIngredient(List&lt;Dish&gt; dishes) {
+        return "none"; // TODO: flatMap, group and count, then pick the biggest count
+    }
+
+    public static void main(String[] args) {
+        List&lt;Dish&gt; dishes = DishSupplier.dishes();
+        String line = menuLine(dishes);
+        System.out.println(line.isEmpty() ? "1. (empty)" : "1. " + line.substring(0, Math.min(line.length(), 48)) + "...");
+        System.out.println("2. " + countByType(dishes));
+        System.out.print("3.");
+        averagePriceByType(dishes).forEach((t, avg) -&gt; System.out.printf(" %s=%.2f", t, avg));
+        System.out.println();
+        List&lt;String&gt; all = allIngredients(dishes);
+        System.out.println("4. " + all.size() + " ingredients, first five: " + all.subList(0, Math.min(5, all.size())));
+        Map&lt;Boolean, List&lt;String&gt;&gt; lh = lightAndHeavy(dishes);
+        System.out.println("5. light: " + lh.getOrDefault(true, List.of()).size()
+            + ", heavy: " + lh.getOrDefault(false, List.of()).size());
+        System.out.println("6. " + priciestByType(dishes));
+        System.out.println("7. " + mostUsedIngredient(dishes));
+    }
+}</code></pre>
+    </div>
+
+    <h3>What the starter prints right now</h3>
+    <pre class="out"><code>1. (empty)
+2. {}
+3.
+4. 0 ingredients, first five: []
+5. light: 0, heavy: 0
+6. {}
+7. none</code></pre>
+
+    <h3>Expected output when you are done</h3>
+    <pre class="out"><code>1. Menu: Paneer Tikka, Chana Masala, Vegetable Biry...
+2. {VEG=7, NON_VEG=12, VEGAN=1}
+3. VEG=14.49 NON_VEG=17.87 VEGAN=10.99
+4. 60 ingredients, first five: [Almonds, Arborio rice, Avocado, Basil, Basmati rice]
+5. light: 11, heavy: 9
+6. {VEG=Mushroom Risotto, NON_VEG=Grilled Salmon, VEGAN=Falafel Wrap}
+7. Butter</code></pre>
+
+    <h3>Not sure where to start? Work like this</h3>
+    <ol class="tasks">
+      <li>Say the question out loud first. "Dishes, grouped by type, counted." Each part tells you a piece of the code.</li>
+      <li>Ask: what should come out? One String, a Map, a List? That tells you which collector family to use.</li>
+      <li>For a Map, ask: what is the key, and what should sit next to each key? The key is your classifier. The thing next to it is your second collector.</li>
+      <li>Do one task, run, compare with the expected output. Then move to the next one.</li>
+      <li>Stuck on Task 4 or 7? Go back to the tiffin boxes. You want the ingredients, not the lists.</li>
+    </ol>
+
+    <details>
+      <summary>Sample solution (give it an honest try first)</summary>
+      <div class="stack">
+        <div>
+          <div class="codehead"><span>MenuStats.java (solution)</span><button class="copy" type="button" data-copy="solution">Copy</button></div>
+          <pre class="java"><code id="solution">import java.util.*;
+
+import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.*;
+
+/**
+ * Module 6 assignment: Menu Stats (SAMPLE SOLUTION).
+ * Put this file in src/main/java, next to TestPractice.java, and run main.
+ */
+public class MenuStats {
+
+    // TASK 1: "Menu: name, name, name." in menu order.
+    static String menuLine(List&lt;Dish&gt; dishes) {
+        return dishes.stream()
+            .map(Dish::getName)
+            .collect(joining(", ", "Menu: ", "."));
+    }
+
+    // TASK 2: how many dishes of each type? Use a TreeMap so the order is stable.
+    static Map&lt;DishType, Long&gt; countByType(List&lt;Dish&gt; dishes) {
+        return dishes.stream()
+            .collect(groupingBy(Dish::getDishType, TreeMap::new, counting()));
+    }
+
+    // TASK 3: the average price of each type.
+    static Map&lt;DishType, Double&gt; averagePriceByType(List&lt;Dish&gt; dishes) {
+        return dishes.stream()
+            .collect(groupingBy(Dish::getDishType, TreeMap::new, averagingDouble(Dish::getPrice)));
+    }
+
+    // TASK 4: every ingredient on the menu, no repeats, A to Z.
+    static List&lt;String&gt; allIngredients(List&lt;Dish&gt; dishes) {
+        return dishes.stream()
+            .flatMap(d -&gt; d.getIngredients().stream())
+            .distinct()
+            .sorted()
+            .toList();
+    }
+
+    // TASK 5: names of dishes under 500 calories (true) and the rest (false).
+    static Map&lt;Boolean, List&lt;String&gt;&gt; lightAndHeavy(List&lt;Dish&gt; dishes) {
+        return dishes.stream()
+            .collect(partitioningBy(d -&gt; d.getCalories() &lt; 500, mapping(Dish::getName, toList())));
+    }
+
+    // TASK 6: the name of the most expensive dish of each type.
+    static Map&lt;DishType, String&gt; priciestByType(List&lt;Dish&gt; dishes) {
+        return dishes.stream()
+            .collect(groupingBy(Dish::getDishType, TreeMap::new,
+                collectingAndThen(maxBy(comparing(Dish::getPrice)), d -&gt; d.get().getName())));
+    }
+
+    // TASK 7 (stretch): the ingredient used in the most dishes.
+    static String mostUsedIngredient(List&lt;Dish&gt; dishes) {
+        return dishes.stream()
+            .flatMap(d -&gt; d.getIngredients().stream())
+            .collect(groupingBy(i -&gt; i, counting()))
+            .entrySet().stream()
+            .max(Map.Entry.comparingByValue())
+            .map(Map.Entry::getKey)
+            .orElse("none");
+    }
+
+    public static void main(String[] args) {
+        List&lt;Dish&gt; dishes = DishSupplier.dishes();
+        String line = menuLine(dishes);
+        System.out.println(line.isEmpty() ? "1. (empty)" : "1. " + line.substring(0, Math.min(line.length(), 48)) + "...");
+        System.out.println("2. " + countByType(dishes));
+        System.out.print("3.");
+        averagePriceByType(dishes).forEach((t, avg) -&gt; System.out.printf(" %s=%.2f", t, avg));
+        System.out.println();
+        List&lt;String&gt; all = allIngredients(dishes);
+        System.out.println("4. " + all.size() + " ingredients, first five: " + all.subList(0, Math.min(5, all.size())));
+        Map&lt;Boolean, List&lt;String&gt;&gt; lh = lightAndHeavy(dishes);
+        System.out.println("5. light: " + lh.getOrDefault(true, List.of()).size()
+            + ", heavy: " + lh.getOrDefault(false, List.of()).size());
+        System.out.println("6. " + priciestByType(dishes));
+        System.out.println("7. " + mostUsedIngredient(dishes));
+    }
+}</code></pre>
+        </div>
+        <p class="prose">We compiled and ran this solution with the <code>DishSupplier</code> from the class repo. It prints the expected output above.</p>
+      </div>
+    </details>
+
+    <h3>How your work is marked (20 points)</h3>
+    <div class="tablebox">
+      <table class="plain">
+        <thead><tr><th>Criterion</th><th>To get full marks</th><th>Points</th></tr></thead>
+        <tbody>
+          <tr><td><b>Correct</b></td><td>The program prints the expected output for Tasks 1 to 6.</td><td>8</td></tr>
+          <tr><td><b>Right collector</b></td><td>Each method is one stream ending in a collector. No loops, no maps or lists filled by hand.</td><td>5</td></tr>
+          <tr><td><b>flatMap</b></td><td>Task 4 uses flatMap, not a loop inside a lambda.</td><td>3</td></tr>
+          <tr><td><b>Readable</b></td><td>One step per line. Method references where they make the code shorter.</td><td>2</td></tr>
+          <tr><td><b>Stretch</b></td><td>Task 7 prints <code>Butter</code>.</td><td>2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Want to run every example on this page?</h3>
+    <p class="prose">All 29 examples are in one file, <code>CollectorsExamples.java</code>. Put it in <code>src/main/java</code> and run it. The output will match the cards above, except where a HashMap prints its keys in a different order.</p>
+
+    <div class="sum prose">
+      <b>Next: Module 7, Optional.</b> You met <code>Optional</code> today when <code>maxBy</code> gave you <code>Optional&lt;Dish&gt;</code> and we called <code>.get()</code>. Next module shows why <code>.get()</code> can be dangerous, and the safer ways to open the box.
+    </div>
+  </div>
+</section>
+
+<footer class="wrap" style="padding:26px 20px 50px;color:var(--muted);font-size:14px">
+  Pragra · Java Functional Programming · Module 6 of 8 · pragra.io · training@pragra.io
+</footer>
+
+<script>
+(function(){
+"use strict";
+var OUT={"m1": "[[Paneer, Yogurt, Bell pepper, Garam masala], [Chickpeas, Tomato, Onion, Cumin], [Basmati rice, Carrot, Peas, Mint]]", "m2": "[Paneer, Yogurt, Bell pepper, Garam masala, Chickpeas, Tomato, Onion, Cumin, Basmati rice, Carrot, Peas, Mint]", "m3": "[java.util.stream.ReferencePipeline$Head@66d3c617]", "m4": "80 ingredients in total, 60 different ones", "m5": "Butter is in 4 dishes\nChicken is in 3 dishes\nOnion is in 3 dishes\nTomato is in 3 dishes", "a1": "[Paneer Tikka, Chana Masala, Vegetable Biryani, Masala Dosa, Dal Makhani, Margherita Pizza, Mushroom Risotto]", "a2": "[VEGAN, NON_VEG, VEG]", "a3": "[Chana Masala, Dal Makhani, Margherita Pizza, Masala Dosa, Mushroom Risotto, Paneer Tikka, Vegetable Biryani]", "a4": "[Paneer Tikka, Chana Masala, Vegetable Biryani]\nCannot add: this list is locked", "a5": "11.49\n7 dishes in the map", "a6": "Error: Duplicate key VEG (attempted merging values Paneer Tikka and Chana Masala)\n{VEGAN=Falafel Wrap, NON_VEG=Turkey Sandwich + Chicken Shawarma, VEG=Chana Masala + Vegetable Biryani + Masala Dosa + Dal Makhani}", "b1": "7", "b2": "3160", "b3": "4.571428571428571", "b4": "IntSummaryStatistics{count=20, sum=10360, min=320, average=518.000000, max=820}\nLightest dish: 320 calories", "b5": "Turkey Sandwich, 9.99\nFish and Chips, 820 calories", "b6": "Masala DosaDal MakhaniPaneer Tikka\nMasala Dosa, Dal Makhani, Paneer Tikka\nToday: Masala Dosa, Dal Makhani, Paneer Tikka.", "b7": "10360", "b8": "Turkey Sandwich to Grilled Salmon", "c1": "[VEGAN, NON_VEG, VEG]\n[Dish(name=Falafel Wrap, calories=440, price=10.99, rating=4.2, ingredients=[Chickpeas, Pita, Tahini, Lettuce], dishType=VEGAN)]", "c2": "{VEGAN=1, NON_VEG=12, VEG=7}", "c3": "[Paneer Tikka, Chana Masala, Vegetable Biryani, Masala Dosa, Dal Makhani, Margherita Pizza, Mushroom Risotto]", "c4": "VEGAN 4.20\nNON_VEG 4.55\nVEG 4.57", "c5": "{Budget=3, Mid=9, Premium=8}", "c6": "Mushroom Risotto / Grilled Salmon", "c7": "[] vs null\n[VEG, NON_VEG, VEGAN] vs [VEG, NON_VEG]", "c8": "[Chickpeas, Lettuce, Pita, Tahini]\n26 different veg ingredients", "c9": "{false=11, true=9}\n[Paneer Tikka, Chana Masala, Vegetable Biryani, Masala Dosa, Dal Makhani, Falafel Wrap, Turkey Sandwich, Pork Tacos, Chicken Shawarma]", "c10": "{VEG={Good=4, Top=3}, NON_VEG={Good=8, Top=4}, VEGAN={Good=1}}"};
+var $=function(id){return document.getElementById(id)};
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+var KW="abstract|boolean|break|case|catch|class|continue|double|else|extends|final|for|if|implements|import|int|interface|long|new|private|public|record|return|static|this|try|void|var|while|true|false|null";
+var RE=new RegExp('(\\/\\/.*$|\\/\\*[\\s\\S]*?\\*\\/)|("(?:[^"\\\\\\n]|\\\\.)*")|\\b('+KW+')\\b|\\b(\\d+(?:\\.\\d+)?)\\b',"gm");
+function hl(t){var out="",last=0,m;RE.lastIndex=0;while((m=RE.exec(t))){out+=esc(t.slice(last,m.index));var cls=m[1]?"c":m[2]?"s":m[3]?"k":"n";out+='<span class="'+cls+'">'+esc(m[0])+"</span>";last=m.index+m[0].length}return out+esc(t.slice(last))}
+document.querySelectorAll("pre.java code").forEach(function(el){el.innerHTML=hl(el.textContent)});
+document.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){var text=$(b.dataset.copy).textContent;var done=function(ok){b.textContent=ok?"Copied":"Select and copy by hand";setTimeout(function(){b.textContent="Copy"},1800)};try{navigator.clipboard.writeText(text).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}})});
+
+var RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+var SPEED=1;
+function wait(ms){return new Promise(function(r){setTimeout(r,RM?0:ms*SPEED)})}
+function flyFrom(el,rect,o){o=o||{};var r=el.getBoundingClientRect(),dx=rect.left-r.left,dy=rect.top-r.top;if(RM||!el.animate||(Math.abs(dx)<1&&Math.abs(dy)<1))return;el.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:(o.d||480)*SPEED,delay:o.delay||0,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})}
+/* a copy of fromEl flies to toEl, then disappears */
+function ghost(fromEl,toEl,html,cls){
+  return new Promise(function(res){
+    if(RM||!document.body.animate){res();return}
+    var a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();
+    var g=document.createElement("span");g.className="chip ghost "+(cls||"");g.innerHTML=html;document.body.appendChild(g);
+    var gw=g.offsetWidth,gh=g.offsetHeight;
+    var x0=a.left+a.width/2-gw/2,y0=a.top+a.height/2-gh/2,x1=b.left+Math.min(b.width/2,60)-gw/2,y1=b.top+Math.min(b.height/2,30)-gh/2;
+    var an=g.animate([{transform:"translate("+x0+"px,"+y0+"px)"},{transform:"translate("+x1+"px,"+y1+"px) scale(.9)",opacity:.85}],{duration:520*SPEED,easing:"cubic-bezier(.3,.7,.2,1)"});
+    an.onfinish=function(){g.remove();res()};
+  });
+}
+
+var TYPES=["VEG","NON_VEG","VEGAN"];
+var C8=[
+ {n:"Paneer Tikka",t:"VEG",r:4.7,p:14.99,c:320},
+ {n:"Butter Chicken",t:"NON_VEG",r:4.8,p:18.99,c:610},
+ {n:"Masala Dosa",t:"VEG",r:4.8,p:11.49,c:350},
+ {n:"Falafel Wrap",t:"VEGAN",r:4.2,p:10.99,c:440},
+ {n:"Chicken Biryani",t:"NON_VEG",r:4.7,p:16.99,c:680},
+ {n:"Dal Makhani",t:"VEG",r:4.7,p:13.49,c:420},
+ {n:"Turkey Sandwich",t:"NON_VEG",r:4.1,p:9.99,c:390},
+ {n:"Mushroom Risotto",t:"VEG",r:4.3,p:17.49,c:510}
+];
+function num(x){return Math.round(x*100)/100}
+function jdouble(x){var s=String(x);return s.indexOf(".")<0&&s.indexOf("e")<0?s+".0":s}
+
+/* ================= map vs flatMap ================= */
+(function(){
+  var D=[{n:"Paneer Tikka",i:["Paneer","Yogurt","Bell pepper","Garam masala"]},{n:"Chana Masala",i:["Chickpeas","Tomato","Onion","Cumin"]},{n:"Vegetable Biryani",i:["Basmati rice","Carrot","Peas","Mint"]}];
+  var run=0,src=$("fmSrc"),st=$("fmSt"),out=$("fmOut");
+  function tiffin(d,extra){return '<div class="tiffin'+(extra||"")+'"><span class="lid">'+esc(d.n)+'</span>'+d.i.map(function(x){return '<span class="chip dish sm">'+esc(x)+"</span>"}).join("")+"</div>"}
+  function reset(){src.innerHTML=D.map(function(d){return tiffin(d)}).join("");out.innerHTML="";$("fmCount").textContent="0";$("fmType").textContent="?";st.className="st2"}
+  async function go(flat){
+    var me=++run;reset();
+    st.textContent=flat?"flatMap(d -> d.getIngredients().stream())":"map(Dish::getIngredients)";st.className="st2 on";
+    $("fmPrint").textContent="...";
+    $("fmMsg").className="msg";$("fmMsg").textContent=flat?"flatMap opens each box at the station and sends the ingredients out one by one.":"map sends each box through whole. It does not open anything.";
+    var count=0,boxes=src.querySelectorAll(".tiffin");
+    for(var k=0;k<D.length;k++){
+      if(me!==run)return;
+      var b=boxes[k];
+      await ghost(b.querySelector(".lid"),st,esc(D[k].n),"tp");if(me!==run)return;
+      if(!flat){
+        out.insertAdjacentHTML("beforeend",tiffin(D[k]," copy"));
+        flyFrom(out.lastElementChild,st.getBoundingClientRect(),{d:420});
+        b.classList.add("used");count++;$("fmCount").textContent=count;
+        await wait(450);
+      }else{
+        b.classList.add("open");await wait(300);
+        var chips=b.querySelectorAll(".chip");
+        for(var j=0;j<chips.length;j++){
+          if(me!==run)return;
+          var c=document.createElement("span");c.className="chip sm";c.textContent=D[k].i[j];out.appendChild(c);
+          flyFrom(c,chips[j].getBoundingClientRect(),{d:420});chips[j].style.visibility="hidden";
+          count++;$("fmCount").textContent=count;await wait(170);
+        }
+        await wait(200);
+      }
+    }
+    if(me!==run)return;
+    $("fmType").textContent=flat?"Stream<String>":"Stream<List<String>>";
+    $("fmPrint").textContent=flat?OUT.m2:OUT.m1;
+    $("fmMsg").className="msg ok";
+    $("fmMsg").textContent=flat?"12 single ingredients on one plate. Now you can filter them, count them, or find repeats.":"3 lists came out, one per dish. Printed, it is a list of lists: see the double brackets.";
+  }
+  $("fmMap").addEventListener("click",function(){go(false)});
+  $("fmFlat").addEventListener("click",function(){go(true)});
+  reset();
+})();
+
+/* ================= second collector demo ================= */
+(function(){
+  var MODES=[
+    {k:"list",label:"(nothing)",code:"",msg:"With no second collector, each shelf holds a List of whole Dish objects."},
+    {k:"count",label:"counting()",code:"counting()",msg:"counting() replaces each list with how many dishes are on that shelf."},
+    {k:"names",label:"mapping(Dish::getName, toList())",code:"mapping(Dish::getName, toList())",msg:"mapping keeps only the name of each dish, so the shelf holds Strings."},
+    {k:"avg",label:"averagingDouble(Dish::getRating)",code:"averagingDouble(Dish::getRating)",msg:"averagingDouble turns each shelf into one number: the average rating."},
+    {k:"cal",label:"summingInt(Dish::getCalories)",code:"summingInt(Dish::getCalories)",msg:"summingInt adds up the calories on each shelf."},
+    {k:"max",label:"maxBy(comparing(Dish::getPrice))",code:"maxBy(comparing(Dish::getPrice))",msg:"maxBy keeps only the most expensive dish on each shelf, wrapped in an Optional."}
+  ];
+  var pick=$("dsPick"),bins=$("dsBins");
+  function shelf(t){return C8.filter(function(d){return d.t===t})}
+  function val(m,t){
+    var s=shelf(t);
+    if(m.k==="list")return s.map(function(d){return '<span class="chip dish sm">Dish('+esc(d.n)+')</span>'}).join("");
+    if(m.k==="names")return s.map(function(d){return '<span class="chip sm">"'+esc(d.n)+'"</span>'}).join("");
+    if(m.k==="count")return '<span class="num">'+s.length+'</span>';
+    if(m.k==="avg")return '<span class="num">'+num(s.reduce(function(a,d){return a+d.r},0)/s.length).toFixed(2)+'</span>';
+    if(m.k==="cal")return '<span class="num">'+s.reduce(function(a,d){return a+d.c},0)+'</span>';
+    var best=s.reduce(function(a,d){return d.p>a.p?d:a});return '<span class="chip dish sm">Optional[Dish('+esc(best.n)+')]</span>';
+  }
+  function show(m,animate){
+    [].forEach.call(pick.children,function(b){b.setAttribute("aria-pressed",String(b.dataset.k===m.k))});
+    $("dsCode").innerHTML=hl("Map<DishType, ...> shelves = dishes.stream()\n    .collect(groupingBy(Dish::getDishType"+(m.code?", "+m.code:"")+"));");
+    var old={};bins.querySelectorAll(".val").forEach(function(v,i){old[i]=v.getBoundingClientRect()});
+    bins.innerHTML=TYPES.map(function(t){return '<div class="bin2"><div class="key">'+t+'</div><div class="val">'+val(m,t)+"</div></div>"}).join("");
+    if(animate)bins.querySelectorAll(".val").forEach(function(v,i){[].forEach.call(v.children,function(c,j){if(old[i])flyFrom(c,old[i],{d:420,delay:j*60})})});
+    $("dsMsg").className="msg";$("dsMsg").textContent=m.msg+" (8 dishes from the menu.)";
+  }
+  MODES.forEach(function(m){var b=document.createElement("button");b.type="button";b.dataset.k=m.k;b.textContent=m.label;b.addEventListener("click",function(){show(m,true)});pick.appendChild(b)});
+  show(MODES[0],false);
+})();
+
+/* ================= packing station ================= */
+var PG=(function(){
+  var C={
+    toList:{code:"List<String> names = dishes.stream()\n    .map(Dish::getName)\n    .collect(toList());",kind:"list"},
+    toSet:{code:"Set<DishType> types = dishes.stream()\n    .map(Dish::getDishType)\n    .collect(toSet());",kind:"set"},
+    toMap:{code:"Map<String, Double> priceOf = dishes.stream()\n    .collect(toMap(Dish::getName, Dish::getPrice));",kind:"map"},
+    joining:{code:"String board = dishes.stream()\n    .map(Dish::getName)\n    .collect(joining(\", \"));",kind:"join"},
+    counting:{code:"long n = dishes.stream()\n    .collect(counting());",kind:"count"},
+    summingInt:{code:"int calories = dishes.stream()\n    .collect(summingInt(Dish::getCalories));",kind:"sum"},
+    averagingDouble:{code:"double avg = dishes.stream()\n    .collect(averagingDouble(Dish::getRating));",kind:"avg"},
+    maxBy:{code:"Optional<Dish> dearest = dishes.stream()\n    .collect(maxBy(comparing(Dish::getPrice)));",kind:"max"},
+    groupingBy:{code:"Map<DishType, List<Dish>> byType = dishes.stream()\n    .collect(groupingBy(Dish::getDishType));",kind:"group"},
+    "groupingBy + counting":{code:"Map<DishType, Long> countByType = dishes.stream()\n    .collect(groupingBy(Dish::getDishType, counting()));",kind:"gcount"},
+    "groupingBy + mapping":{code:"Map<DishType, List<String>> namesByType = dishes.stream()\n    .collect(groupingBy(Dish::getDishType, mapping(Dish::getName, toList())));",kind:"gnames"},
+    partitioningBy:{code:"Map<Boolean, List<String>> under15 = dishes.stream()\n    .collect(partitioningBy(d -> d.getPrice() < 15, mapping(Dish::getName, toList())));",kind:"part"}
+  };
+  var MSG={
+    list:"Each name goes into the list, in counter order.",
+    set:"Each dish becomes its type. A Set keeps only one of each, so repeats bounce off.",
+    map:"Each dish becomes one key and one value: name and price.",
+    join:"Each name is glued on, with a comma and a space in between.",
+    count:"The counter goes up by one for each dish.",
+    sum:"The calories of each dish are added to the total.",
+    avg:"The collector keeps a running total and a count. At the end it divides.",
+    max:"The collector keeps the best so far. Each new dish is compared with it.",
+    group:"Each dish goes onto the shelf for its type. A shelf appears the first time it is needed.",
+    gcount:"Same shelves, but each shelf only keeps a count.",
+    gnames:"Same shelves, but each shelf keeps only the names.",
+    part:"partitioningBy always has two shelves, true and false, even before any dish arrives."
+  };
+  var run=0,cur="toList",pick=$("pgPick"),counter=$("pgCounter"),target=$("pgTarget");
+  Object.keys(C).forEach(function(k){var b=document.createElement("button");b.type="button";b.textContent=k;b.dataset.k=k;b.addEventListener("click",function(){select(k)});pick.appendChild(b)});
+  function drawCounter(){counter.innerHTML=C8.map(function(d){return '<span class="chip dish sm">'+esc(d.n)+" · "+d.t+" · "+d.r+" · "+d.p.toFixed(2)+" · "+d.c+" cal</span>"}).join("")}
+  function setup(){
+    var k=C[cur].kind;target.innerHTML="";
+    if(k==="list"||k==="set")target.innerHTML='<div class="box" id="pgBox" style="border:0;padding:0"><span class="cap">'+(k==="set"?"Set (no repeats)":"List")+'</span></div>';
+    else if(k==="map")target.innerHTML='<div class="cap" style="font-family:var(--mono);font-size:12px;color:var(--muted)">Map: key → value</div><div id="pgBox"></div>';
+    else if(k==="join")target.innerHTML='<div class="cap" style="font-family:var(--mono);font-size:12px;color:var(--muted)">String</div><div class="joined" id="pgBox"></div>';
+    else if(k==="count"||k==="sum")target.innerHTML='<div class="cap" style="font-family:var(--mono);font-size:12px;color:var(--muted)">'+(k==="count"?"count":"total calories")+'</div><div class="bignum" id="pgBox">0</div>';
+    else if(k==="avg")target.innerHTML='<div class="typebar"><span>running total: <b id="pgSum">0</b></span><span>count: <b id="pgN">0</b></span></div><div class="bignum" id="pgBox">?</div>';
+    else if(k==="max")target.innerHTML='<div class="best"><span class="small">best so far</span><span class="slot2" id="pgBox">(empty)</span></div><div id="pgCmp" class="small" style="margin-top:8px;min-height:1.4em"></div>';
+    else if(k==="part")target.innerHTML='<div class="bins two" id="pgBins"><div class="bin2" data-key="true"><div class="key">true (under 15)</div><div class="val"></div></div><div class="bin2" data-key="false"><div class="key">false</div><div class="val"></div></div></div>';
+    else target.innerHTML='<div class="bins" id="pgBins"></div>';
+  }
+  function select(k){
+    run++;cur=k;
+    [].forEach.call(pick.children,function(b){b.setAttribute("aria-pressed",String(b.dataset.k===k))});
+    $("pgCode").innerHTML=hl(C[k].code);drawCounter();setup();
+    $("pgOut").textContent="Press Play.";$("pgMsg").className="msg";$("pgMsg").textContent=MSG[C[k].kind];$("pgPlay").textContent="Play";
+  }
+  function bin(key){var bs=$("pgBins"),el=bs.querySelector('[data-key="'+key+'"]');if(!el){bs.insertAdjacentHTML("beforeend",'<div class="bin2" data-key="'+key+'"><div class="key">'+key+'</div><div class="val"></div></div>');el=bs.lastElementChild}return el}
+  async function play(){
+    var me=++run;drawCounter();setup();$("pgOut").textContent="...";
+    var k=C[cur].kind,chips=counter.children,box=$("pgBox"),acc={list:[],set:[],map:[],sum:0,n:0,best:null,bins:{},order:[]};
+    for(var i=0;i<C8.length;i++){
+      if(me!==run)return;
+      var d=C8[i],ch=chips[i];ch.classList.add("on");
+      await wait(220);if(me!==run)return;
+      if(k==="list"){await ghost(ch,box,esc(d.n));box.insertAdjacentHTML("beforeend",'<span class="chip sm">'+esc(d.n)+"</span>");acc.list.push(d.n)}
+      else if(k==="set"){
+        await ghost(ch,box,d.t,"tp");
+        if(acc.set.indexOf(d.t)<0){acc.set.push(d.t);box.insertAdjacentHTML("beforeend",'<span class="chip tp sm">'+d.t+"</span>")}
+        else{var ex=[].filter.call(box.querySelectorAll(".chip"),function(c){return c.textContent===d.t})[0];if(ex&&ex.animate&&!RM)ex.animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:350});$("pgMsg").textContent=d.t+" is already in the set, so this one is dropped."}
+      }
+      else if(k==="map"){await ghost(ch,box,esc(d.n));box.insertAdjacentHTML("beforeend",'<div class="kv"><span>"'+esc(d.n)+'"</span><span>→</span><span>'+d.p+"</span></div>");acc.map.push(d)}
+      else if(k==="join"){await ghost(ch,box,esc(d.n));box.insertAdjacentHTML("beforeend",(acc.list.length?'<span class="sep">, </span>':"")+'<span class="w">'+esc(d.n)+"</span>");acc.list.push(d.n)}
+      else if(k==="count"){await ghost(ch,box,"+1","tp");acc.n++;box.textContent=acc.n}
+      else if(k==="sum"){await ghost(ch,box,"+"+d.c,"tp");acc.sum+=d.c;box.textContent=acc.sum}
+      else if(k==="avg"){await ghost(ch,$("pgSum"),"+"+d.r,"tp");acc.sum=num(acc.sum+d.r);acc.n++;$("pgSum").textContent=acc.sum.toFixed(1);$("pgN").textContent=acc.n}
+      else if(k==="max"){
+        await ghost(ch,box,esc(d.n)+" "+d.p.toFixed(2),acc.best&&d.p<=acc.best.p?"bad":"");
+        if(!acc.best||d.p>acc.best.p){$("pgCmp").textContent=acc.best?d.p.toFixed(2)+" is more than "+acc.best.p.toFixed(2)+". New best.":"First dish. It is the best so far.";acc.best=d;box.textContent=d.n+" · "+d.p.toFixed(2);if(box.animate&&!RM)box.animate([{transform:"scale(.85)"},{transform:"scale(1)"}],{duration:300})}
+        else $("pgCmp").textContent=d.p.toFixed(2)+" is not more than "+acc.best.p.toFixed(2)+". Keep "+acc.best.n+".";
+      }
+      else{
+        var key=k==="part"?String(d.p<15):d.t;
+        if(!acc.bins[key]){acc.bins[key]=[];if(k!=="part")acc.order.push(key)}
+        var b=bin(key),v=b.querySelector(".val");
+        await ghost(ch,b,esc(d.n));
+        acc.bins[key].push(d);
+        if(k==="gcount")v.innerHTML='<span class="num">'+acc.bins[key].length+"</span>";
+        else if(k==="group")v.insertAdjacentHTML("beforeend",'<span class="chip dish sm">Dish('+esc(d.n)+")</span>");
+        else v.insertAdjacentHTML("beforeend",'<span class="chip sm">'+esc(d.n)+"</span>");
+      }
+      ch.classList.remove("on");ch.classList.add("used");
+      await wait(160);
+    }
+    if(me!==run)return;
+    var o="";
+    if(k==="list")o="["+acc.list.join(", ")+"]";
+    else if(k==="set")o="["+acc.set.join(", ")+"]\n(A HashSet keeps no order. Java may print these in a different order.)";
+    else if(k==="map")o='priceOf.get("Masala Dosa") is '+jdouble(11.49)+"\n"+acc.map.length+" keys in the map. A HashMap keeps no order.";
+    else if(k==="join")o=acc.list.join(", ");
+    else if(k==="count")o=String(acc.n);
+    else if(k==="sum")o=String(acc.sum);
+    else if(k==="avg"){var a=C8.reduce(function(s,d){return s+d.r},0)/C8.length;box.textContent=num(a).toFixed(2);o=a.toFixed(3)+"...  ("+acc.sum.toFixed(1)+" ÷ "+acc.n+")"}
+    else if(k==="max")o="Optional[Dish(name="+acc.best.n+", ..., price="+acc.best.p+", ...)]";
+    else if(k==="part")o="{false=["+(acc.bins["false"]||[]).map(function(d){return d.n}).join(", ")+"], true=["+(acc.bins["true"]||[]).map(function(d){return d.n}).join(", ")+"]}";
+    else o="{"+acc.order.map(function(t){var s=acc.bins[t];return t+"="+(k==="gcount"?s.length:k==="group"?"[Dish("+s.map(function(d){return d.n}).join("), Dish(")+")]":"["+s.map(function(d){return d.n}).join(", ")+"]")}).join(", ")+"}\n(A HashMap keeps no order. Java may print the types in a different order.)";
+    $("pgOut").textContent=o;$("pgMsg").className="msg ok";
+    $("pgPlay").textContent="Replay";
+  }
+  $("pgPlay").addEventListener("click",function(){SPEED=+$("pgSpeed").value;play()});
+  $("pgReset").addEventListener("click",function(){select(cur)});
+  $("pgSpeed").addEventListener("change",function(){SPEED=+$("pgSpeed").value});
+  select("toList");
+  return {select:select,play:function(){SPEED=+$("pgSpeed").value;play()}};
+})();
+document.querySelectorAll("[data-watch]").forEach(function(b){
+  b.addEventListener("click",function(){PG.select(b.dataset.watch);$("pg").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});setTimeout(PG.play,RM?0:650)});
+});
+
+/* ================= QUIZ ================= */
+(function(){
+  var QS=[
+   {q:"What does flatMap do that map does not?",
+    o:["It runs faster on big lists.","It opens each list (or stream) that your lambda returns and puts the items inside on the line, one by one.","It removes repeats.","It sorts the items."],a:1,
+    why:"map gives exactly one result for each item. flatMap takes a stream for each item and joins them all into one stream, so you get the things inside."},
+   {q:"What type does this give you?",code:"var x = dishes.stream()\n    .limit(3)\n    .map(Dish::getIngredients)\n    .toList();",
+    o:["List<String>","List<List<String>>","List<Dish>","Stream<String>"],a:1,
+    why:"getIngredients() returns a List<String>. map gives one of those for each dish, so you end up with a list of lists. Use flatMap if you want List<String>."},
+   {q:"What type does groupingBy(Dish::getDishType, counting()) give you?",
+    o:["Map<DishType, List<Dish>>","Map<DishType, Integer>","Map<DishType, Long>","long"],a:2,
+    why:"The key comes from the classifier, so it is DishType. counting() always gives a Long."},
+   {q:"You call toMap(Dish::getDishType, Dish::getName) on all 20 dishes. What happens?",
+    o:["You get a map with 20 entries.","Later dishes quietly replace earlier ones.","It throws IllegalStateException, because many dishes have the same type.","It returns null."],a:2,
+    why:"A Map cannot hold the same key twice, and toMap refuses to guess. Add a third argument, a merge rule, to say how to combine the values."},
+   {q:"How is partitioningBy different from groupingBy?",
+    o:["partitioningBy always has exactly two keys, true and false, even if one is empty.","partitioningBy can only count.","partitioningBy keeps the items sorted.","There is no difference."],a:0,
+    why:"partitioningBy takes a yes or no test. Both the true and the false shelf are always in the map. groupingBy only makes a shelf when some item needs it."},
+   {q:"What does averagingInt(Dish::getCalories) return?",
+    o:["int","Integer","long","Double"],a:3,
+    why:"An average is often not a whole number, so all the averaging collectors return a Double."},
+   {q:"Why use filtering(...) inside groupingBy, instead of filter(...) before it?",
+    o:["filtering is faster.","filtering keeps every shelf, even the ones that end up empty.","filter does not work with groupingBy.","filtering also sorts the shelf."],a:1,
+    why:"If you filter first, a type with no matching dishes never reaches groupingBy, so its shelf is missing. With filtering, the shelf is made first and then left empty. In our menu, VEGAN shows this."},
+   {short:true,q:"In your own words: when do you use flatMap instead of map?",
+    kw:[["list or stream inside",/list|stream|collection/i],["one by one / flatten",/flat|one by one|single|each item|inside|open/i]],
+    model:"Use flatMap when each item gives you a list or a stream, and you want the things inside it as one long stream. map would give you a list of lists."},
+   {short:true,q:"Write the collect(...) that gives the dish names for each type, like {VEG=[Paneer Tikka, ...], ...}.",
+    kw:[["groupingBy",/groupingBy/],["getDishType",/getDishType/],["mapping",/mapping/],["getName",/getName/]],
+    model:"Map<DishType, List<String>> namesByType = dishes.stream()\n    .collect(groupingBy(Dish::getDishType, mapping(Dish::getName, toList())));",modelCode:true}
+  ];
+  var box=$("quizBox"),score=0,total=QS.filter(function(q){return !q.short}).length;
+  QS.forEach(function(Q,qi){
+    var d=document.createElement("div");d.className="q";
+    var h='<div class="qn">Question '+(qi+1)+(Q.short?" · short answer":"")+'</div><div class="qt">'+esc(Q.q)+"</div>";
+    if(Q.code)h+='<pre class="java"><code>'+hl(Q.code)+"</code></pre>";
+    if(Q.short)h+='<label class="small" for="sa'+qi+'">Your answer</label><textarea id="sa'+qi+'" spellcheck="false"></textarea><div><button class="btn ghost" type="button">Compare with the model answer</button></div><div class="why" hidden></div>';
+    else h+='<div class="opts">'+Q.o.map(function(t,oi){return '<button class="opt" type="button" data-i="'+oi+'"><span class="let">'+"ABCD"[oi]+"</span><code>"+esc(t)+"</code></button>"}).join("")+'</div><div class="why" hidden></div>';
+    d.innerHTML=h;box.appendChild(d);
+    var why=d.querySelector(".why");
+    if(Q.short){
+      d.querySelector(".btn").addEventListener("click",function(){
+        var val=d.querySelector("textarea").value;
+        var tags=Q.kw.map(function(k){return '<span class="'+(k[1].test(val)?"hit":"")+'">'+esc(k[0])+"</span>"}).join("");
+        why.hidden=false;
+        why.innerHTML="<b>Model answer</b>"+(Q.modelCode?'<pre class="java" style="margin-top:6px"><code>'+hl(Q.model)+"</code></pre>":"<p>"+esc(Q.model)+"</p>")+'<p class="small" style="margin-top:8px">Key ideas found in your answer (green means found):</p><div class="kw">'+tags+"</div>";
+      });
+    }else{
+      d.querySelectorAll(".opt").forEach(function(b){
+        b.addEventListener("click",function(){
+          var pick=+b.dataset.i,ok=pick===Q.a;
+          d.querySelectorAll(".opt").forEach(function(x){x.disabled=true;if(+x.dataset.i===Q.a)x.classList.add("right")});
+          if(!ok)b.classList.add("wrong");else score++;
+          why.hidden=false;
+          why.innerHTML=(ok?'<b class="g">Correct.</b> ':'<b class="r">Not this one.</b> The answer is '+"ABCD"[Q.a]+". ")+esc(Q.why);
+          $("quizScore").textContent="Score: "+score+" of "+total;
+        });
+      });
+    }
+  });
+})();
+
+/* ================= GAME ================= */
+(function(){
+  var R=[
+   {ask:"How many dishes of each type?",want:OUT.c2,
+    o:[".collect(groupingBy(Dish::getDishType))",".collect(groupingBy(Dish::getDishType, counting()))",".collect(partitioningBy(d -> d.getDishType() == DishType.VEG, counting()))",".collect(toMap(Dish::getDishType, d -> 1L))"],a:1,
+    why:"The key is the type and next to it is a count. That is groupingBy with counting() as the second collector. The toMap version throws, because the types repeat."},
+   {ask:"The menu board: these three names in one line.",want:"Masala Dosa, Dal Makhani, Paneer Tikka",
+    o:[".map(Dish::getName).collect(toList())",".map(Dish::getName).collect(joining())",".map(Dish::getName).collect(joining(\", \"))",".map(Dish::getName).collect(toSet())"],a:2,
+    why:"One String, with a comma and a space between names, is joining(\", \"). joining() with no separator glues the names together with nothing in between."},
+   {ask:"Every ingredient of the first three dishes, one by one.",want:OUT.m2,
+    o:[".limit(3).map(Dish::getIngredients).toList()",".limit(3).flatMap(d -> d.getIngredients().stream()).toList()",".limit(3).map(d -> d.getIngredients().stream()).toList()",".limit(3).filter(d -> !d.getIngredients().isEmpty()).toList()"],a:1,
+    why:"Single ingredients, not lists, means the boxes must be opened. That is flatMap."},
+   {ask:"The ingredient lists of the first three dishes, kept as lists.",want:OUT.m1,
+    o:[".limit(3).flatMap(d -> d.getIngredients().stream()).toList()",".limit(3).map(Dish::getIngredients).toList()",".limit(3).map(Dish::getName).toList()",".limit(3).collect(groupingBy(Dish::getIngredients))"],a:1,
+    why:"See the double brackets? A list of lists means each dish gave one list and nothing was opened. That is map."},
+   {ask:"How many dishes cost under 15, and how many do not?",want:"{false=11, true=9}",
+    o:[".collect(counting())",".collect(groupingBy(d -> d.getPrice()))",".collect(partitioningBy(d -> d.getPrice() < 15, counting()))",".collect(partitioningBy(d -> d.getPrice() < 15))"],a:2,
+    why:"true and false keys come from partitioningBy. Numbers next to them come from counting(). Without counting() you would get lists of dishes."},
+   {ask:"The three types of food we serve, with no repeats.",want:OUT.a2,
+    o:[".map(Dish::getDishType).collect(toList())",".map(Dish::getDishType).collect(toSet())",".collect(groupingBy(Dish::getDishType))",".map(Dish::getDishType).collect(counting())"],a:1,
+    why:"A Set keeps one of each. toList would give 20 types, with lots of repeats."},
+   {ask:"Just the name of the cheapest dish.",want:"Turkey Sandwich",
+    o:[".collect(minBy(comparing(Dish::getPrice)))",".collect(collectingAndThen(minBy(comparing(Dish::getPrice)), d -> d.get().getName()))",".collect(maxBy(comparing(Dish::getPrice)))",".map(Dish::getName).collect(minBy(comparing(String::length)))"],a:1,
+    why:"minBy alone gives Optional<Dish>, not a name. collectingAndThen adds the last step: open the Optional and take the name."},
+   {ask:"Price bands, in A to Z order.",want:OUT.c5,
+    o:[".collect(groupingBy(band, TreeMap::new, toList()))",".collect(partitioningBy(d -> d.getPrice() < 12, counting()))",".collect(groupingBy(band, TreeMap::new, counting()))",".collect(toMap(band, d -> 1L))"],a:2,
+    why:"Sorted keys come from TreeMap::new, and the numbers come from counting(). Here, band is the lambda that turns a price into Budget, Mid or Premium."}
+  ];
+  var i=0,score=0,res=[],ord=[0,1,2,3];
+  function shuffle(){ord=[0,1,2,3];for(var k=3;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=ord[k];ord[k]=ord[j];ord[j]=t}}
+  function draw(){
+    var r=R[i];shuffle();
+    $("gRound").textContent="Round "+(i+1)+" of "+R.length;$("gScore").textContent="Score: "+score;
+    $("gProg").innerHTML=R.map(function(_,k){return '<span class="'+(k<res.length?(res[k]?"ok":"no"):k===i?"now":"")+'"></span>'}).join("");
+    $("gAsk").textContent=r.ask;$("gWant").textContent=r.want;
+    $("gOpts").innerHTML=ord.map(function(k,pos){return '<button class="opt" type="button" data-i="'+k+'"><span class="let">'+"ABCD"[pos]+"</span><code>"+esc(r.o[k])+"</code></button>"}).join("");
+    var v=$("gVerdict");v.className="verdict idle";v.textContent="Pick one option.";$("gNext").hidden=true;
+  }
+  $("gOpts").addEventListener("click",function(e){
+    var b=e.target.closest(".opt");if(!b||b.disabled)return;
+    var r=R[i],ok=+b.dataset.i===r.a;
+    $("gOpts").querySelectorAll(".opt").forEach(function(x){x.disabled=true;if(+x.dataset.i===r.a)x.classList.add("right")});
+    if(!ok)b.classList.add("wrong");else score++;res.push(ok);
+    var v=$("gVerdict");v.className="verdict "+(ok?"win":"miss");
+    v.innerHTML=(ok?"<b>Right.</b> ":"<b>Not quite.</b> The answer is "+"ABCD"[ord.indexOf(r.a)]+". ")+esc(r.why)+(i===R.length-1?"<br><b>Game over. You got "+score+" of "+R.length+".</b>":"");
+    $("gScore").textContent="Score: "+score;
+    $("gProg").innerHTML=R.map(function(_,k){return '<span class="'+(k<res.length?(res[k]?"ok":"no"):"")+'"></span>'}).join("");
+    $("gNext").hidden=false;$("gNext").textContent=i===R.length-1?"Play again":"Next round";
+  });
+  $("gNext").addEventListener("click",function(){if(i===R.length-1){i=0;score=0;res=[]}else i++;draw()});
+  draw();
+})();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional Java Module 1</title>
+<style>
+/* Layout idea: one reading column (max 860px) under a sticky section bar; interactive pieces get an ink border and a hard offset shadow. */
+:root{--bg:#ffffff;--panel:#f5f7fb;--ink:#101828;--ink2:#344054;--muted:#5b6679;--line:#dce2ec;--blue:#155DFC;--blue-soft:#eaf0ff;--on-blue:#ffffff;--ok:#007A55;--ok-soft:#e4f4ee;--bad:#C10007;--bad-soft:#fdeaea;--warn:#BB4D00;--warn-soft:#fdf1e4;--code-bg:#0f1729;--code-ink:#e6edf7;--edge:#101828;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:"SF Mono",ui-monospace,"JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1322;--panel:#141d31;--ink:#e9eef8;--ink2:#c5cee0;--muted:#98a5bd;--line:#27344f;--blue:#6f9bff;--blue-soft:#182648;--on-blue:#0c1322;--ok:#3fcf9f;--ok-soft:#10302a;--bad:#ff7a7c;--bad-soft:#3a1719;--warn:#ffa861;--warn-soft:#3a2613;--code-bg:#080d19;--edge:#3b4a6b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1322;--panel:#141d31;--ink:#e9eef8;--ink2:#c5cee0;--muted:#98a5bd;--line:#27344f;--blue:#6f9bff;--blue-soft:#182648;--on-blue:#0c1322;--ok:#3fcf9f;--ok-soft:#10302a;--bad:#ff7a7c;--bad-soft:#3a1719;--warn:#ffa861;--warn-soft:#3a2613;--code-bg:#080d19;--edge:#3b4a6b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance;line-height:1.15;letter-spacing:-.02em;margin:0}
+p{margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+.stack{display:flex;flex-direction:column;gap:16px}
+pre{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:13.5px;line-height:1.65;padding:14px 16px;border-radius:10px;overflow-x:auto}
+code{font-family:var(--mono);font-size:.9em}
+p code,li code,td code{background:var(--panel);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+.k{color:#8fb4ff}.s{color:#9be29b}.c{color:#8391ab;font-style:italic}.n{color:#ffc27a}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{background:var(--blue);color:var(--on-blue);border:2px solid var(--edge);border-radius:9px;padding:8px 16px;font-weight:700;box-shadow:3px 3px 0 var(--edge)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--edge)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:54px;max-width:1040px}
+.logo{background:#fff;border-radius:7px;padding:4px 8px;display:flex;border:1px solid var(--line)}
+.logo img{height:22px;display:block}
+.top nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+.top nav a{color:var(--ink2);text-decoration:none;font-size:14px;font-weight:650;padding:6px 10px;border-radius:7px;white-space:nowrap}
+.top nav a:hover{background:var(--blue-soft);color:var(--blue)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="Course home"><img src="data:image/png;base64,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" alt="Pragra"></a>
+    <nav aria-label="Sections of this module">
+      <a href="#explanation">1 Explanation</a>
+      <a href="#animation">2 Animation</a>
+      <a href="#quiz">3 Quiz</a>
+      <a href="#game">4 Game</a>
+      <a href="#assignment">5 Assignment</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero{padding:44px 0 30px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:850;margin:10px 0 14px}
+.hero .lede{font-size:19px;color:var(--ink2);max-width:62ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{font-size:13px;font-weight:650;border:1.5px solid var(--line);border-radius:99px;padding:3px 11px;color:var(--ink2)}
+.goals{margin-top:26px;background:var(--panel);border:2px solid var(--edge);border-radius:12px;padding:18px 20px;box-shadow:4px 4px 0 var(--edge)}
+.goals h2{font-size:17px;margin-bottom:8px}
+.goals ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px}
+.road{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px;padding:0;list-style:none;font-size:13px}
+.road li{border:1.5px solid var(--line);border-radius:7px;padding:3px 9px;color:var(--muted)}
+.road li.here{background:var(--blue);border-color:var(--blue);color:var(--on-blue);font-weight:700}
+</style>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Java Functional Programming · Module 1 of 8</p>
+    <h1>Why functional programming in Java?</h1>
+    <p class="lede">You already know how to write a loop. In this module you will see another way to write the same thing, and why so many Java teams like it.</p>
+    <div class="meta">
+      <span class="pill">About 60 minutes</span>
+      <span class="pill">Java 17 or newer</span>
+      <span class="pill">You should know: classes, lists, loops</span>
+      <span class="pill">Code: the class repo, atinsingh/functional</span>
+    </div>
+    <div class="goals">
+      <h2>After this module you will be able to</h2>
+      <ol>
+        <li>Explain the difference between step-by-step code and say-what-you-want code.</li>
+        <li>Read a simple stream pipeline out loud.</li>
+        <li>Give three reasons why teams like functional style.</li>
+        <li>Explain why changing shared data causes bugs.</li>
+        <li>Decide when a plain loop is still the better choice.</li>
+      </ol>
+    </div>
+    <ol class="road" aria-label="Course map">
+      <li class="here">1 Why functional</li><li>2 Lambdas</li><li>3 Functional interfaces</li><li>4 Method references</li><li>5 Streams basics</li><li>6 Streams advanced</li><li>7 Optional</li><li>8 All together + capstone</li>
+    </ol>
+  </div>
+</section>
+
+<style>
+section.part{padding:46px 0;border-bottom:1px solid var(--line)}
+.part h2{font-size:clamp(26px,4.4vw,34px);font-weight:850;margin:6px 0 6px}
+.part h3{font-size:20px;font-weight:800;margin-top:14px}
+.part .sub{color:var(--muted);max-width:64ch}
+.prose{max-width:66ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two>*{min-width:0}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.card h4{margin:0;font-size:16px}
+.tag{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:6px}
+.tag.how{background:var(--warn-soft);color:var(--warn)}
+.tag.what{background:var(--blue-soft);color:var(--blue)}
+.tag.good{background:var(--ok-soft);color:var(--ok)}
+.tag.risk{background:var(--bad-soft);color:var(--bad)}
+.aloud{font-size:15px;color:var(--ink2);border-left:4px solid var(--blue);padding-left:12px}
+.story{background:var(--panel);border-radius:12px;padding:18px 20px;border-left:6px solid var(--blue)}
+table.plain{width:100%;border-collapse:collapse;font-size:15.5px}
+table.plain th,table.plain td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+table.plain th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tablebox{overflow-x:auto}
+.note{background:var(--warn-soft);border:1.5px solid var(--warn);border-radius:12px;padding:14px 18px}
+.note ul,.sum ul{margin:6px 0 0;padding-left:20px}
+.sum{background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:12px;padding:14px 18px}
+.seeit{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--blue)}
+.dbody{padding:14px;display:flex;flex-direction:column;gap:12px}
+.dbody h4{margin:0;font-size:17px}
+.log{height:196px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-size:14px}
+.log .b{align-self:flex-start;background:var(--blue-soft);border-radius:10px 10px 10px 2px;padding:3px 10px;animation:pop .25s ease}
+.log .b.r{align-self:flex-end;background:var(--panel);color:var(--muted);border-radius:10px 10px 2px 10px}
+.log .idle{color:var(--muted);margin:auto}
+.count{font-size:14px;color:var(--ink2)}
+.count b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--ink);margin-left:4px}
+.notes{display:flex;flex-wrap:wrap;gap:12px}
+.sticky{background:#ffe680;color:#3a2f00;border:0;border-radius:3px;padding:9px 12px;font-size:13.5px;font-weight:700;text-align:left;box-shadow:2px 3px 0 rgba(0,0,0,.28);transform:rotate(-1.5deg);display:flex;flex-direction:column;gap:2px}
+.sticky:nth-child(2){transform:rotate(1.2deg)}
+.sticky code{font-size:12px;font-weight:500}
+.sticky.on{outline:3px solid var(--blue);outline-offset:2px}
+.station{font-family:var(--mono);font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;border:2px solid var(--edge);border-radius:10px;padding:12px;background:var(--panel)}
+.slot{min-width:190px;min-height:34px;border:2px dashed var(--muted);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;padding:2px 10px;color:var(--muted)}
+.slot.full{background:#ffe680;color:#3a2f00;border:2px solid #c9a800;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip.o{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);font-weight:600;transition:opacity .25s}
+.chip.gone{opacity:.5;text-decoration:line-through;border-color:var(--bad);color:var(--bad)}
+.chip.sent{opacity:.3}
+.chip.hot{outline:3px solid var(--blue)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.grid4>*{min-width:0}
+.grid4 .chip{white-space:normal;border-radius:10px;line-height:1.25;padding:4px 6px}
+.mark{grid-column:1 / span 4;text-align:left;font-size:12.5px;font-weight:700;color:var(--ok)}
+.mark.bad{color:var(--bad)}
+.rowlabel{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.msg{font-size:14.5px;border-radius:8px;padding:8px 10px;background:var(--panel);min-height:3.4em}
+.msg.bad{background:var(--bad-soft)}
+.msg.ok{background:var(--ok-soft)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.machine{border:2px solid var(--edge);border-radius:10px;padding:10px;display:grid;grid-template-columns:54px 1fr;align-items:center;gap:8px;background:var(--panel);min-height:60px}
+.machine .core{font-family:var(--mono);font-size:12.5px}
+.machine.busy{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.dial{font-family:var(--mono);font-size:12.5px;padding:3px 8px;border-radius:6px;border:1.5px dashed var(--warn);color:var(--warn);align-self:flex-start;transition:background .2s,color .2s}
+.dial.flash{background:var(--warn);color:var(--bg)}
+.dial.none{border-color:var(--line);color:var(--muted)}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pads>*{min-width:0}
+.pad{border:1.5px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 10px;font-size:14px}
+.pad .pt{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pl{display:flex;gap:8px;border-bottom:1px dashed var(--line);min-height:28px;align-items:center}
+.pl:last-child{border-bottom:0}
+.pl .no{color:var(--muted);font-size:12px;width:14px}
+.pl.nx{background:var(--blue-soft)}
+.nm{animation:pop .3s ease;display:inline-block}
+.by-A{color:var(--blue);font-weight:700}
+.by-B{color:var(--warn);font-weight:700}
+.lost{color:var(--bad);margin-right:6px}
+.who{font-size:14px;border-radius:8px;padding:8px 10px;background:var(--panel);min-height:4.4em;border-left:5px solid var(--blue);border-top:2px solid transparent;border-right:2px solid transparent;border-bottom:2px solid transparent}
+.who.B{border-left-color:var(--warn)}
+.who.act{border-top-color:var(--edge);border-right-color:var(--edge);border-bottom-color:var(--edge)}
+</style>
+<section class="part" id="explanation">
+  <div class="wrap stack">
+    <div>
+      <p class="eyebrow">Section 1 · Explanation</p>
+      <h2>Two ways to ask for the same thing</h2>
+    </div>
+
+    <div class="story prose">
+      <p>Think about the last time you ate at a restaurant. You said something like, "One paneer tikka, medium spicy." You did not explain how to cut the paneer or how hot the grill should be. You said <b>what</b> you wanted. The chef already knows <b>how</b>.</p>
+      <p style="margin-top:10px">Now imagine Maria, the head chef, training a helper on his first day. She has to say everything: "Pick up the first menu card. Is it veg? Okay, is the rating above 4.4? Then write the name down. Now the next card." The job gets done, but it is slow. And if she forgets one step, the list comes out wrong.</p>
+    </div>
+
+    <p class="prose">Press Play and count how much Maria has to say each way.</p>
+
+    <div class="lab" id="dE">
+      <div class="labbar"><button class="btn" id="ePlay" type="button">Play</button><span class="seeit">Watch · Telling how vs telling what</span></div>
+      <div class="kitchens">
+        <div class="kit">
+          <h3><span class="tag how">How</span> Maria trains the helper</h3>
+          <div class="log" id="eLog"><span class="idle">Press Play to hear every step.</span></div>
+          <div class="count">Sentences needed:<b id="eN1">0</b></div>
+          <div class="box" id="eOut1"><span class="cap">the list you get</span></div>
+        </div>
+        <div class="kit">
+          <h3><span class="tag what">What</span> You tell Maria what you want</h3>
+          <div class="log" id="eLog2"><span class="idle">One sentence is enough.</span></div>
+          <div class="count">Sentences needed:<b id="eN2">0</b></div>
+          <div class="box" id="eOut2"><span class="cap">the list you get</span></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="prose">Here is the surprise. Most of the Java you have written so far is like training the helper. Your loops tell the computer every small step. Since Java 8 you can also write code like the restaurant order. You say what you want, and Java does the steps.</p>
+
+    <h3>Start with the code from our class</h3>
+    <p class="prose">Open <code>TestPractice.java</code> in the class repo, <a href="https://github.com/atinsingh/functional">github.com/atinsingh/functional</a>. The menu has 20 dishes. They come from <code>DishSupplier.dishes()</code>. We asked one small question: how many dishes are veg?</p>
+
+    <div class="two">
+      <div class="card">
+        <span class="tag how">Way 1 · Step by step</span>
+        <pre class="java"><code>int count = 0;
+for (Dish dish : dishes) {
+    if (dish.getDishType() == DishType.VEG) {
+        count++;
+    }
+}
+System.out.println(count);    // 7</code></pre>
+        <p class="aloud">Read it out loud: "Start a counter at zero. Go through each dish. If it is veg, add one. Close. Close. Print."</p>
+      </div>
+      <div class="card">
+        <span class="tag what">Way 2 · Say what you want</span>
+        <pre class="java"><code>long counted = dishes.stream()
+    .filter(d -&gt; d.getDishType() == DishType.VEG)
+    .count();
+System.out.println(counted);  // 7</code></pre>
+        <p class="aloud">Read it out loud: "Dishes. Keep the veg ones. Count them."</p>
+      </div>
+    </div>
+
+    <p class="prose">Both print <code>7</code>. Now the customer adds one more rule: only dishes rated above 4.4. In the loop you have to open the <code>if</code> and change it. In Way 2 you add one line, and the answer becomes <code>5</code>.</p>
+
+    <pre class="java"><code>long counted = dishes.stream()
+    .filter(d -&gt; d.getDishType() == DishType.VEG)
+    .filter(d -&gt; d.getRating() &gt; 4.4)      // the new rule
+    .count();                                // 5</code></pre>
+
+    <h3>One more job, both ways</h3>
+    <p class="prose"><b>The job:</b> the customer wants the <i>names</i> of the veg dishes rated above 4.4, in A to Z order.</p>
+
+    <div class="two">
+      <div class="card">
+        <span class="tag how">Way 1 · Step by step</span>
+        <pre class="java"><code>List&lt;String&gt; names = new ArrayList&lt;&gt;();
+for (Dish d : dishes) {
+    if (d.getDishType() == DishType.VEG) {
+        if (d.getRating() &gt; 4.4) {
+            names.add(d.getName());
+        }
+    }
+}
+Collections.sort(names);</code></pre>
+        <p class="aloud">Read it out loud: "Make an empty list. Go through each dish. If this, then if that, then add. Close. Close. Close. Now sort."</p>
+      </div>
+      <div class="card">
+        <span class="tag what">Way 2 · Say what you want</span>
+        <pre class="java"><code>List&lt;String&gt; names = dishes.stream()
+    .filter(d -&gt; d.getDishType() == DishType.VEG)
+    .filter(d -&gt; d.getRating() &gt; 4.4)
+    .map(d -&gt; d.getName())
+    .sorted()
+    .toList();</code></pre>
+        <p class="aloud">Read it out loud: "Dishes. Keep the veg ones. Keep the ones rated above 4.4. Take the name. Sort. Give me a list."</p>
+      </div>
+    </div>
+
+    <p class="prose">Both give the same five names: Chana Masala, Dal Makhani, Margherita Pizza, Masala Dosa, Paneer Tikka. But look at Way 2 again. It reads almost like the customer's request.</p>
+
+    <p class="prose">Is this your first time seeing <code>-&gt;</code>? Don't worry. It is a tiny instruction, like a sticky note. We open it up in Module 2.</p>
+
+    <h3>Two new words</h3>
+    <p class="prose">Programmers have names for these two ways. You will hear them in interviews, so let's learn them now.</p>
+    <ul class="prose" style="margin:0;padding-left:22px">
+      <li><b>Imperative</b> means step by step. You tell the computer <i>how</i> to do the job. This is Maria training the helper.</li>
+      <li><b>Declarative</b> means you say <i>what</i> you want, and Java works out the steps. This is you ordering at the restaurant.</li>
+    </ul>
+    <p class="prose">Functional programming is mostly the second way.</p>
+
+    <h3>Three simple ideas behind it</h3>
+
+    <p class="prose"><b>Idea 1: You can hand over a small instruction.</b> Think of a sticky note that says "keep the veg dishes". You can give that note to anyone, and they will follow it. In Java, <code>d -&gt; d.getDishType() == DishType.VEG</code> is that sticky note. You pass it to a method the same way you pass a number or a String.</p>
+
+    <div class="lab">
+      <div class="labbar"><span class="seeit">Try it · Idea 1 · Hand over a small instruction</span></div>
+      <div class="dbody">
+        <p>Tap a sticky note. The station has no rule of its own. It does what the note says.</p>
+        <div class="notes" id="nNotes"></div>
+        <div class="station">dishes.stream().filter( <span class="slot" id="nSlot">your note goes here</span> )</div>
+        <div><div class="rowlabel" style="margin-bottom:5px">dishes going in</div><div class="chips" id="nIn"></div></div>
+        <div class="box" id="nOut"><span class="cap">names coming out</span></div>
+        <p class="msg" id="nMsg">Three notes, one station. Tap a note.</p>
+      </div>
+    </div>
+
+    <p class="prose"><b>Idea 2: Don't change the original. Make a new one.</b> Say you need the dish names in A to Z order. Don't shuffle the list that everyone else is using. Make a fresh sorted list and leave the old one alone. The big word for "never changes" is <i>immutable</i>.</p>
+
+    <div class="lab">
+      <div class="labbar"><span class="seeit">Try it · Idea 2 · Make a new one, don't change the old one</span></div>
+      <div class="dbody">
+        <div><div class="rowlabel" style="margin-bottom:5px">names (the list everyone in the restaurant is using)</div>
+          <div class="grid4" id="iOrig"></div>
+          <div class="grid4" style="margin-top:4px"><span class="mark" id="iMark"></span></div>
+        </div>
+        <div><div class="rowlabel" style="margin-bottom:5px">sorted (a second, new list)</div><div class="grid4" id="iNew" style="min-height:28px"></div></div>
+        <div class="btns">
+          <button class="btn ghost" id="iPlace" type="button">Sort the list itself</button>
+          <button class="btn" id="iNewBtn" type="button">Make a new sorted list</button>
+          <button class="btn ghost" id="iReset" type="button">Reset</button>
+        </div>
+        <p class="msg" id="iMsg"></p>
+      </div>
+    </div>
+
+    <p class="prose"><b>Idea 3: Same input, same answer.</b> Think of a kitchen scale. Put the same dough on it ten times and it shows the same number ten times. A method that behaves like this is called a <i>pure function</i>. It uses only what you give it, and it does not touch anything outside.</p>
+
+    <div class="lab">
+      <div class="labbar"><span class="seeit">Try it · Idea 3 · Same input, same answer</span></div>
+      <div class="kitchens">
+        <div class="kit">
+          <h3><span class="tag good">Pure</span> Uses only what you give it</h3>
+          <span class="dial none">no hidden setting</span>
+          <div class="machine" id="pureMach"><span class="tin"></span><span class="core">return price * 1.13;</span></div>
+          <div><button class="btn" id="pureBtn" type="button">Send 100 in</button></div>
+          <div class="box" id="pureOut"><span class="cap">answers so far</span></div>
+          <p class="msg" id="pureMsg">Press the button three times.</p>
+        </div>
+        <div class="kit">
+          <h3><span class="tag risk">Not pure</span> Reads a hidden setting</h3>
+          <span class="dial" id="impDial">taxRate = 1.13</span>
+          <div class="machine" id="impMach"><span class="tin"></span><span class="core">return price * taxRate;</span></div>
+          <div><button class="btn" id="impBtn" type="button">Send 100 in</button></div>
+          <div class="box" id="impOut"><span class="cap">answers so far</span></div>
+          <p class="msg" id="impMsg">Now press this one three times.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Why bother? Three things get better</h3>
+    <div class="stack">
+      <div class="card">
+        <span class="tag good">1 · Easier to read</span>
+        <p>The code looks like the request. Anyone on your team can read it from top to bottom and check it. There is no counter to follow and no list to keep an eye on.</p>
+      </div>
+      <div class="card">
+        <span class="tag good">2 · Safer when many workers share the job</span>
+        <p>Imagine two cooks writing on the same notepad at the same time. Sooner or later, one writes over the other. Programs have the same problem when two threads change the same list. The name for it is <i>shared mutable state</i>. That only means "data that more than one worker can change".</p>
+        <div class="lab">
+          <div class="labbar"><span class="seeit">Watch · Two cooks, one notepad</span></div>
+          <div class="dbody">
+            <div class="btns">
+              <button class="btn ghost" id="sShared" type="button">Play: one shared notepad</button>
+              <button class="btn" id="sOwn" type="button">Play: a notepad each</button>
+            </div>
+            <div class="pads">
+              <div class="who" id="sA"><b class="by-A">Cook A</b> has Paneer Tikka, Masala Dosa, Dal Makhani.<br><span>Waiting.</span></div>
+              <div class="who B" id="sB"><b class="by-B">Cook B</b> has Butter Chicken, Falafel Wrap, Mushroom Risotto.<br><span>Waiting.</span></div>
+            </div>
+            <div id="sStage"></div>
+            <p class="msg" id="sMsg">Each cook has three dish names to write. We should end up with six names.</p>
+          </div>
+        </div>
+        <div class="two">
+          <div class="stack" style="gap:8px">
+            <span class="tag risk">Risky: everyone writes to one list</span>
+            <pre class="java"><code>List&lt;String&gt; names = new ArrayList&lt;&gt;();
+dishes.parallelStream()
+      .forEach(d -&gt; names.add(d.getName()));
+// names can lose entries, or crash</code></pre>
+          </div>
+          <div class="stack" style="gap:8px">
+            <span class="tag good">Safe: nobody shares anything</span>
+            <pre class="java"><code>List&lt;String&gt; names = dishes.parallelStream()
+      .map(d -&gt; d.getName())
+      .toList();
+// each worker returns its own result</code></pre>
+          </div>
+        </div>
+        <p>The first one is the shared notepad. The second one gives each worker a private pad. If nobody changes shared data, Java can split the work between many workers safely. We come back to this in Module 8.</p>
+      </div>
+      <div class="card">
+        <span class="tag good">3 · Easier to test</span>
+        <p>A pure function is very easy to test. Give it an input and check the answer. That is the whole test.</p>
+        <pre class="java"><code>static boolean isTopRated(Dish d) {
+    return d.getRating() &gt; 4.4;
+}
+
+// The whole test:
+assertTrue(isTopRated(Dish.builder().name("Masala Dosa").rating(4.8).build()));
+assertFalse(isTopRated(Dish.builder().name("Falafel Wrap").rating(4.2).build()));</code></pre>
+      </div>
+    </div>
+
+    <div class="note prose">
+      <b>Loops are not bad.</b> Keep using a loop when
+      <ul>
+        <li>the loop is easier to read than the pipeline,</li>
+        <li>you need the position (the index) of each item,</li>
+        <li>you need to stop early in a tricky way,</li>
+        <li>speed really matters, and you have measured that the loop is faster.</li>
+      </ul>
+      <p style="margin-top:8px">Good Java programmers use both. Choose the one your teammate will understand faster.</p>
+    </div>
+
+    <div class="sum prose">
+      <b>What you learned</b>
+      <ul>
+        <li>There are two ways to write the same logic: step by step (imperative), or say what you want (declarative).</li>
+        <li>You can read a pipeline out loud, one line at a time.</li>
+        <li>Functional style is easier to read, safer with many workers, and easier to test.</li>
+        <li>The habit behind all three: don't change data that others are using.</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+</section>
+
+<style>
+.lab{border:2px solid var(--edge);border-radius:14px;box-shadow:5px 5px 0 var(--edge);background:var(--bg);overflow:hidden}
+.labbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;background:var(--panel);border-bottom:2px solid var(--edge)}
+.labbar label{font-size:14px;color:var(--ink2);display:flex;gap:6px;align-items:center;margin-left:auto}
+.labbar select{font:inherit;font-size:14px;padding:4px 6px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.stepno{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kitchens{display:grid;grid-template-columns:1fr 1fr}
+.kitchens>*{min-width:0}
+@media (max-width:760px){.kitchens{grid-template-columns:1fr}.kit+.kit{border-left:0!important;border-top:2px solid var(--edge)}}
+.kit{padding:14px;display:flex;flex-direction:column;gap:12px}
+.kit+.kit{border-left:2px solid var(--edge)}
+.kit h3{font-size:16px;margin:0}
+.lines{padding:10px 0;font-size:12px}
+.ln{display:block;padding:0 14px;border-left:4px solid transparent;white-space:pre;transition:background .2s}
+.ln.on{background:rgba(111,155,255,.22);border-left-color:#8fb4ff}
+.say{min-height:3.2em;font-size:14.5px;color:var(--ink2);background:var(--panel);border-radius:8px;padding:8px 10px}
+.rows{display:flex;flex-direction:column;gap:3px;font-size:14px}
+.row{display:grid;grid-template-columns:16px 1fr 34px 66px 18px;gap:6px;align-items:center;padding:3px 6px;border-radius:6px;border:1.5px solid transparent}
+.row .ptr{color:var(--blue);font-weight:900;visibility:hidden}
+.row.cur{border-color:var(--blue);background:var(--blue-soft)}
+.row.cur .ptr{visibility:visible}
+.row .amt{text-align:right;font-variant-numeric:tabular-nums}
+.row .pd{font-size:12px;font-weight:700}
+.row .pd.y{color:var(--ok)}.row .pd.n{color:var(--bad)}
+.row .v{font-weight:900}
+.row.yes .v{color:var(--ok)}.row.no .v{color:var(--bad)}
+.row.no .nm{color:var(--muted);text-decoration:line-through}
+.box{border:2px dashed var(--line);border-radius:9px;padding:8px 10px;min-height:46px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.box .cap{font-family:var(--mono);font-size:12px;color:var(--muted);width:100%}
+.chip{display:inline-block;background:var(--blue);color:var(--on-blue);font-weight:700;font-size:13px;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.chip.new{animation:pop .3s ease}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.belt{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+.stn{font-family:var(--mono);font-size:11px;line-height:1.3;border:1.5px solid var(--line);border-radius:7px;padding:5px 2px;color:var(--ink2);background:var(--panel);overflow-wrap:anywhere;transition:all .2s}
+.stn.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+.track{position:relative;height:40px;margin:2px 0}
+.track::before{content:"";position:absolute;left:10%;right:10%;top:50%;border-top:3px dashed var(--line)}
+.mover{position:absolute;top:50%;left:10%;transform:translate(-50%,-50%);transition:left .35s ease,transform .35s ease,background .2s;background:var(--blue);color:var(--on-blue);font-weight:700;font-size:12.5px;padding:3px 9px;border-radius:99px;white-space:nowrap;z-index:2}
+.mover.jump{transition:none}
+.mover.s0{left:0!important;transform:translate(0,-50%)}
+.mover.s4{left:100%!important;transform:translate(-100%,-50%)}
+.mover.hide{display:none}
+.mover.drop{background:var(--bad);color:#fff;animation:fall .45s .45s forwards}
+@keyframes fall{to{transform:translate(-50%,40px) rotate(12deg);opacity:0}}
+.under{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:12px;min-height:54px}
+.bin{color:var(--bad);text-align:center;line-height:1.35}
+.tray{grid-column:4 / span 2;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.tray .chip{font-size:12px}
+.done{font-weight:700;color:var(--ok)}
+</style>
+<section class="part" id="animation">
+  <div class="wrap stack">
+    <div>
+      <p class="eyebrow">Section 2 · Animation</p>
+      <h2>Two kitchens, one request</h2>
+      <p class="sub">Both kitchens get the same request: veg dishes rated above 4.4, names A to Z. To keep it easy to watch, we use six dishes from the menu. Press Play and watch. Or press Step to go one move at a time. The glowing line is the code that is running right now.</p>
+    </div>
+
+    <div class="lab" id="anim">
+      <div class="labbar">
+        <button class="btn" id="aPlay" type="button">Play</button>
+        <button class="btn ghost" id="aStep" type="button">Step</button>
+        <button class="btn ghost" id="aReset" type="button">Reset</button>
+        <span class="stepno" id="aNo">Step 0 of 0</span>
+        <label for="aSpeed">Speed
+          <select id="aSpeed"><option value="2000">Slow</option><option value="1200" selected>Normal</option><option value="650">Fast</option></select>
+        </label>
+      </div>
+      <div class="kitchens">
+        <div class="kit">
+          <h3><span class="tag how">Step by step</span> You do every step yourself</h3>
+          <pre class="lines" id="codeL"><span class="ln" data-l="1">List&lt;String&gt; names = new ArrayList&lt;&gt;();</span><span class="ln" data-l="2">for (Dish d : dishes) {</span><span class="ln" data-l="3">    if (d.getDishType() == DishType.VEG) {</span><span class="ln" data-l="4">        if (d.getRating() &gt; 4.4) {</span><span class="ln" data-l="5">            names.add(d.getName());</span><span class="ln" data-l="6">        }</span><span class="ln" data-l="7">    }</span><span class="ln" data-l="8">}</span><span class="ln" data-l="9">Collections.sort(names);</span></pre>
+          <div class="rows" id="rows"></div>
+          <div class="box" id="namesL"><span class="cap">names (you keep changing this list)</span></div>
+          <div class="count">Times you changed the list:<b id="cL">0</b></div>
+          <p class="say" id="sayL">Here you move the loop, do the check, and fill the list yourself.</p>
+        </div>
+        <div class="kit">
+          <h3><span class="tag what">Say what you want</span> The line does the steps</h3>
+          <pre class="lines" id="codeR"><span class="ln" data-l="1">List&lt;String&gt; names = dishes.stream()</span><span class="ln" data-l="2">    .filter(d -&gt; d.getDishType() == DishType.VEG)</span><span class="ln" data-l="3">    .filter(d -&gt; d.getRating() &gt; 4.4)</span><span class="ln" data-l="4">    .map(d -&gt; d.getName())</span><span class="ln" data-l="5">    .sorted()</span><span class="ln" data-l="6">    .toList();</span></pre>
+          <div>
+            <div class="belt" id="belt">
+              <div class="stn">dishes</div><div class="stn">filter veg</div><div class="stn">filter &gt; 4.4</div><div class="stn">map name</div><div class="stn">sorted</div>
+            </div>
+            <div class="track"><span class="mover hide" id="mover"></span></div>
+            <div class="under">
+              <span></span><span class="bin" id="bin1"></span><span class="bin" id="bin2"></span>
+              <div class="tray" id="tray"></div>
+            </div>
+          </div>
+          <div class="box" id="namesR"><span class="cap">names (handed to you once, at the end)</span></div>
+          <div class="count">Times you changed anything:<b>0</b></div>
+          <p class="say" id="sayR">Each dish goes down the line one at a time. A station lets it pass or drops it.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="prose"><b>Did you see it?</b> On the left, you did all the work. You moved the loop, you checked both <code>if</code>s, and you changed the list four times. On the right, you only named the stations. The line did the rest. One more thing: each dish goes all the way down the line before the next dish starts.</p>
+  </div>
+</section>
+
+<style>
+.q{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.q .qn{font-size:13px;font-weight:800;color:var(--blue);letter-spacing:.05em;text-transform:uppercase}
+.q .qt{font-weight:700}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:9px;padding:9px 12px;display:flex;gap:10px;align-items:flex-start}
+.opt:hover:not(:disabled){border-color:var(--blue);background:var(--blue-soft)}
+.opt .let{font-weight:800;color:var(--muted)}
+.opt code{display:block;flex:1;min-width:0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.why{font-size:15px;border-radius:9px;padding:10px 12px;background:var(--panel)}
+.why b.g{color:var(--ok)}.why b.r{color:var(--bad)}
+.q textarea{font-family:var(--mono);font-size:14px;width:100%;min-height:92px;border:1.5px solid var(--line);border-radius:9px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.score{align-self:flex-start;background:var(--ink);color:var(--bg);font-weight:800;border-radius:99px;padding:6px 16px;font-size:14px;font-variant-numeric:tabular-nums}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.kw span{font-size:12.5px;font-family:var(--mono);padding:2px 8px;border-radius:6px;border:1.5px solid var(--line);color:var(--muted)}
+.kw span.hit{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+</style>
+<section class="part" id="quiz">
+  <div class="wrap stack">
+    <div>
+      <p class="eyebrow">Section 3 · Quiz</p>
+      <h2>Check what stuck</h2>
+      <p class="sub">Six quick questions, and two where you write the answer yourself. Got one wrong? No problem. Read the reason and move on.</p>
+    </div>
+    <div class="stack" id="quizBox"></div>
+    <div class="score" id="quizScore" aria-live="polite">Score: 0 of 6</div>
+  </div>
+</section>
+
+<style>
+.game{padding:16px;display:flex;flex-direction:column;gap:14px}
+.ticket{background:var(--warn-soft);border:2px dashed var(--warn);border-radius:10px;padding:12px 14px}
+.ticket .who{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--warn)}
+.ticket .ask{font-size:18px;font-weight:700}
+.linebox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px;min-height:58px}
+.fix{font-family:var(--mono);font-size:13px;color:var(--muted);padding:5px 8px;border:1.5px dashed var(--line);border-radius:7px}
+.arrow{color:var(--muted);font-weight:900}
+.st{font-family:var(--mono);font-size:13px;background:var(--blue-soft);color:var(--ink);border:1.5px solid var(--blue);border-radius:7px;padding:5px 9px}
+.st.inline::after{content:" ×";color:var(--muted)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool .st:disabled{opacity:.35;cursor:not-allowed}
+.small{font-size:13px;color:var(--muted)}
+.trace{font-family:var(--mono);font-size:13px;color:var(--ink2);overflow-x:auto;white-space:nowrap}
+.verdict{border-radius:10px;padding:12px 14px;font-size:15.5px}
+.verdict.win{background:var(--ok-soft);border:1.5px solid var(--ok)}
+.verdict.miss{background:var(--bad-soft);border:1.5px solid var(--bad)}
+.verdict.idle{background:var(--panel)}
+.stars{font-weight:800;font-variant-numeric:tabular-nums}
+.ord{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.ord span{border:1.5px solid var(--line);border-radius:7px;padding:2px 8px;background:var(--bg)}
+</style>
+<section class="part" id="game">
+  <div class="wrap stack">
+    <div>
+      <p class="eyebrow">Section 4 · Game</p>
+      <h2>Build the line</h2>
+      <p class="sub">A customer gives you a ticket. Tap the stations in the right order to build your line, then press Run. Careful, some stations are not needed. Get it right the first time for three stars.</p>
+    </div>
+    <div class="lab">
+      <div class="labbar">
+        <b id="gLevel">Ticket 1 of 4</b>
+        <span class="stars" id="gStars" style="margin-left:auto">Stars: 0 of 12</span>
+      </div>
+      <div class="game">
+        <div class="ticket"><div class="who">Customer ticket</div><div class="ask" id="gAsk"></div></div>
+        <div>
+          <div class="small" style="margin-bottom:6px">Six dishes from the menu, in menu order</div>
+          <div class="ord" id="gOrders"></div>
+        </div>
+        <div>
+          <div class="small" style="margin-bottom:6px">Your line (tap a station to remove it)</div>
+          <div class="linebox" id="gLine"></div>
+        </div>
+        <div>
+          <div class="small" style="margin-bottom:6px">Stations on the shelf</div>
+          <div class="pool" id="gPool"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="gRun" type="button">Run the line</button>
+          <button class="btn ghost" id="gClear" type="button">Clear</button>
+          <button class="btn ghost" id="gHint" type="button">Hint</button>
+          <button class="btn" id="gNext" type="button" hidden>Next ticket</button>
+        </div>
+        <div class="trace" id="gTrace"></div>
+        <div class="verdict idle" id="gVerdict" aria-live="polite">Build a line and press Run.</div>
+        <div>
+          <div class="small" style="margin-bottom:6px">The Java you are writing</div>
+          <pre class="java"><code id="gCode"></code></pre>
+        </div>
+      </div>
+    </div>
+    <p class="prose"><b>What is happening here?</b> Every station is a real stream method. The page runs your line on the six dishes and checks the answer against the ticket. If a station gets the wrong kind of item, the line stops and tells you why. The Java compiler would complain in the same place.</p>
+  </div>
+</section>
+
+<style>
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--code-bg);color:#9fb0cf;font-family:var(--mono);font-size:12.5px;padding:8px 14px;border-radius:10px 10px 0 0;border-bottom:1px solid #26324d}
+.codehead+pre{border-radius:0 0 10px 10px}
+.copy{background:transparent;color:#cfe0ff;border:1px solid #3a4a6e;border-radius:6px;font-size:12px;padding:3px 10px}
+details{border:1.5px solid var(--line);border-radius:12px;padding:0 16px}
+details summary{cursor:pointer;font-weight:800;padding:14px 0}
+details[open]{padding-bottom:16px}
+details .stack{gap:12px}
+ol.tasks{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:66ch}
+.out{background:var(--panel);border:1.5px solid var(--line);color:var(--ink)}
+</style>
+<section class="part" id="assignment">
+  <div class="wrap stack">
+    <div>
+      <p class="eyebrow">Section 5 · Assignment</p>
+      <h2>The menu report</h2>
+      <p class="sub">About 30 minutes. One new file in the class repo. It uses the same <code>Dish</code> and <code>DishSupplier</code> you already have.</p>
+    </div>
+
+    <div class="story prose">
+      <p>Every morning Maria checks four numbers about the menu. Someone wrote her report with loops and counters. It works fine. Your job is to rewrite it in the say-what-you-want style. One rule: <b>the output must stay exactly the same</b>.</p>
+    </div>
+
+    <p class="prose"><b>Where the file goes.</b> Save the starter as <code>MenuReport.java</code> in <code>src/main/java</code>, next to <code>TestPractice.java</code>. Then run its <code>main</code> method from your IDE.</p>
+
+    <h3>Your tasks</h3>
+    <ol class="tasks">
+      <li><b>Top veg dishes.</b> Rewrite <code>topVegDishes</code> as one stream pipeline. No loop, and no list you add to.</li>
+      <li><b>Non-veg count.</b> Rewrite <code>nonVegCount</code> as a pipeline that ends in <code>.count()</code>.</li>
+      <li><b>Veg menu total (stretch).</b> Rewrite <code>vegMenuTotal</code>. Hint: <code>.mapToDouble(d -&gt; d.getPrice())</code> gives you a line of plain numbers, and <code>.sum()</code> adds them.</li>
+      <li><b>Make it pure.</b> <code>priceWithTax</code> uses a field that other code can change. Fix the method so that everything it needs comes in as a parameter. Then update the call in <code>main</code>.</li>
+      <li><b>Think about it.</b> Write two sentences as a comment at the top of the file. Which version would you rather fix when you are tired, and why?</li>
+    </ol>
+
+    <h3>Starter code</h3>
+    <div>
+      <div class="codehead"><span>MenuReport.java (starter)</span><button class="copy" type="button" data-copy="starter">Copy</button></div>
+      <pre class="java"><code id="starter">import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Module 1 assignment: The Menu Report (STARTER).
+ *
+ * Put this file next to TestPractice.java in src/main/java.
+ * It uses Dish, DishType and DishSupplier from the class repo.
+ *
+ * Every method below works, but it is written step by step.
+ * Your job: rewrite Tasks 1 to 3 with a stream pipeline,
+ * and fix Task 4 so the method is pure.
+ *
+ * The printed output must stay exactly the same.
+ */
+public class MenuReport {
+
+    // TASK 1: names of VEG dishes rated above 4.4, in A-Z order.
+    static List&lt;String&gt; topVegDishes(List&lt;Dish&gt; dishes) {
+        List&lt;String&gt; names = new ArrayList&lt;&gt;();
+        for (Dish d : dishes) {
+            if (d.getDishType() == DishType.VEG) {
+                if (d.getRating() &gt; 4.4) {
+                    names.add(d.getName());
+                }
+            }
+        }
+        Collections.sort(names);
+        return names;
+    }
+
+    // TASK 2: how many dishes are NON_VEG?
+    static long nonVegCount(List&lt;Dish&gt; dishes) {
+        long count = 0;
+        for (int i = 0; i &lt; dishes.size(); i++) {
+            if (dishes.get(i).getDishType() == DishType.NON_VEG) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // TASK 3 (stretch): what do all the VEG dishes cost together?
+    static double vegMenuTotal(List&lt;Dish&gt; dishes) {
+        double sum = 0;
+        for (Dish d : dishes) {
+            if (d.getDishType() == DishType.VEG) {
+                sum = sum + d.getPrice();
+            }
+        }
+        return sum;
+    }
+
+    // TASK 4: this method is NOT pure. Its answer depends on a field
+    // that any other code can change. Make it pure.
+    static double taxRate = 0.13;
+
+    static double priceWithTax(double price) {
+        return price * (1 + taxRate);
+    }
+
+    public static void main(String[] args) {
+        List&lt;Dish&gt; dishes = DishSupplier.dishes();
+        System.out.println("Top veg dishes: " + topVegDishes(dishes));
+        System.out.println("Non-veg dishes: " + nonVegCount(dishes));
+        System.out.printf("Veg menu total: %.2f%n", vegMenuTotal(dishes));
+        System.out.printf("Price with tax: %.2f%n", priceWithTax(100.0));
+    }
+}</code></pre>
+    </div>
+
+    <h3>Expected output</h3>
+    <pre class="out"><code>Top veg dishes: [Chana Masala, Dal Makhani, Margherita Pizza, Masala Dosa, Paneer Tikka]
+Non-veg dishes: 12
+Veg menu total: 101.43
+Price with tax: 113.00</code></pre>
+
+    <h3>Not sure where to start? Work like this</h3>
+    <ol class="tasks">
+      <li>Run the starter first and save the output. You will compare against it later.</li>
+      <li>For each method, say the request out loud in plain words: "veg dishes, above 4.4, names, sorted". Each part becomes one line of the pipeline.</li>
+      <li>Start every pipeline with <code>dishes.stream()</code> and end with the thing you want back: <code>.toList()</code>, <code>.count()</code>, or <code>.sum()</code>.</li>
+      <li>Change one method, run, compare with the saved output. Then move to the next.</li>
+      <li>For Task 4, ask "what does this method read that is not a parameter?" Move that thing into the parameter list.</li>
+    </ol>
+
+    <details>
+      <summary>Sample solution (give it an honest try first)</summary>
+      <div class="stack">
+        <div>
+          <div class="codehead"><span>MenuReport.java (solution)</span><button class="copy" type="button" data-copy="solution">Copy</button></div>
+          <pre class="java"><code id="solution">import java.util.List;
+
+/**
+ * Module 1 assignment: The Menu Report (SAMPLE SOLUTION).
+ *
+ * Put this file next to TestPractice.java in src/main/java.
+ * It uses Dish, DishType and DishSupplier from the class repo.
+ */
+public class MenuReport {
+
+    // TASK 1: read it out loud. "Veg dishes, rated above 4.4, their names, sorted, as a list."
+    static List&lt;String&gt; topVegDishes(List&lt;Dish&gt; dishes) {
+        return dishes.stream()
+            .filter(d -&gt; d.getDishType() == DishType.VEG)
+            .filter(d -&gt; d.getRating() &gt; 4.4)
+            .map(d -&gt; d.getName())
+            .sorted()
+            .toList();
+    }
+
+    // TASK 2: "Non-veg dishes, count them."
+    static long nonVegCount(List&lt;Dish&gt; dishes) {
+        return dishes.stream()
+            .filter(d -&gt; d.getDishType() == DishType.NON_VEG)
+            .count();
+    }
+
+    // TASK 3: "Veg dishes, their prices, added up."
+    static double vegMenuTotal(List&lt;Dish&gt; dishes) {
+        return dishes.stream()
+            .filter(d -&gt; d.getDishType() == DishType.VEG)
+            .mapToDouble(d -&gt; d.getPrice())
+            .sum();
+    }
+
+    // TASK 4: pure. Everything the method needs comes in as a parameter.
+    static double priceWithTax(double price, double rate) {
+        return price * (1 + rate);
+    }
+
+    public static void main(String[] args) {
+        List&lt;Dish&gt; dishes = DishSupplier.dishes();
+        System.out.println("Top veg dishes: " + topVegDishes(dishes));
+        System.out.println("Non-veg dishes: " + nonVegCount(dishes));
+        System.out.printf("Veg menu total: %.2f%n", vegMenuTotal(dishes));
+        System.out.printf("Price with tax: %.2f%n", priceWithTax(100.0, 0.13));
+    }
+}</code></pre>
+        </div>
+        <p class="prose">We compiled and ran this solution with the <code>DishSupplier</code> from the class repo. It prints exactly the same output as the starter.</p>
+      </div>
+    </details>
+
+    <h3>How your work is marked (20 points)</h3>
+    <div class="tablebox">
+      <table class="plain">
+        <thead><tr><th>Criterion</th><th>To get full marks</th><th>Points</th></tr></thead>
+        <tbody>
+          <tr><td><b>Correct</b></td><td>The program compiles and prints the four expected lines exactly.</td><td>6</td></tr>
+          <tr><td><b>Declarative</b></td><td>Tasks 1 to 3 have no <code>for</code>, no <code>while</code>, no counter, and no list that is added to.</td><td>6</td></tr>
+          <tr><td><b>Pure</b></td><td>Task 4 reads only its parameters. The <code>taxRate</code> field is gone or unused.</td><td>4</td></tr>
+          <tr><td><b>Readable</b></td><td>One stream method per line. Each pipeline can be read aloud as a sentence.</td><td>2</td></tr>
+          <tr><td><b>Reflection</b></td><td>Two clear sentences with a real reason, for example fewer things to keep track of, or easier testing.</td><td>2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sum prose">
+      <b>Next: Module 2, Lambda expressions.</b> You used <code>d -&gt; d.getRating() &gt; 4.4</code> today without asking what it is. In the next module we open that sticky note. You will learn how to write one, what it can use from the code around it, and where you will use it every day.
+    </div>
+  </div>
+</section>
+
+<footer class="wrap" style="padding:26px 20px 50px;color:var(--muted);font-size:14px">
+  Pragra · Java Functional Programming · Module 1 of 8 · pragra.io · training@pragra.io
+</footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+/* ---------- tiny Java highlighter ---------- */
+var KW="abstract|boolean|break|case|catch|class|continue|double|else|extends|final|for|if|implements|import|int|interface|long|new|private|public|record|return|static|this|void|while|true|false|null";
+var RE=new RegExp('(\\/\\/.*$|\\/\\*[\\s\\S]*?\\*\\/)|("(?:[^"\\\\\\n]|\\\\.)*")|\\b('+KW+')\\b|\\b(\\d+(?:\\.\\d+)?)\\b',"gm");
+function hl(t){
+  var out="",last=0,m;RE.lastIndex=0;
+  while((m=RE.exec(t))){
+    out+=esc(t.slice(last,m.index));
+    var cls=m[1]?"c":m[2]?"s":m[3]?"k":"n";
+    out+='<span class="'+cls+'">'+esc(m[0])+"</span>";
+    last=m.index+m[0].length;
+  }
+  return out+esc(t.slice(last));
+}
+function paint(el){el.innerHTML=hl(el.textContent)}
+document.querySelectorAll("pre.java code, .ln").forEach(paint);
+
+/* ---------- copy buttons ---------- */
+document.querySelectorAll("[data-copy]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var text=$(b.dataset.copy).textContent;
+    var done=function(ok){b.textContent=ok?"Copied":"Select and copy by hand";setTimeout(function(){b.textContent="Copy"},1800)};
+    try{navigator.clipboard.writeText(text).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}
+  });
+});
+
+/* ---------- shared data ---------- */
+// Six dishes from DishSupplier.dishes() in the class repo. c = name, t = rating, p = is it VEG?
+var ORDERS=[
+ {c:"Paneer Tikka",type:"VEG",t:4.7,price:14.99,p:true},
+ {c:"Butter Chicken",type:"NON_VEG",t:4.8,price:18.99,p:false},
+ {c:"Mushroom Risotto",type:"VEG",t:4.3,price:17.49,p:true},
+ {c:"Masala Dosa",type:"VEG",t:4.8,price:11.49,p:true},
+ {c:"Falafel Wrap",type:"VEGAN",t:4.2,price:10.99,p:false},
+ {c:"Dal Makhani",type:"VEG",t:4.7,price:13.49,p:true}
+];
+var DONE=["Dal Makhani","Masala Dosa","Paneer Tikka"];
+
+/* ---------- motion helpers ---------- */
+var RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+function wait(ms){return new Promise(function(r){setTimeout(r,RM?0:ms)})}
+function flyFrom(el,rect,o){
+  o=o||{};var r=el.getBoundingClientRect(),dx=rect.left-r.left,dy=rect.top-r.top;
+  if(RM||!el.animate||(Math.abs(dx)<1&&Math.abs(dy)<1))return;
+  el.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:o.d||480,delay:o.delay||0,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});
+}
+function setBox(id,cap,list){$(id).innerHTML='<span class="cap">'+cap+"</span>"+list.map(function(n){return '<span class="chip new">'+n+"</span>"}).join("")}
+
+/* ===== demo: how versus what ===== */
+(function(){
+  var run=0,l1=$("eLog"),l2=$("eLog2");
+  function bubble(log,text,reply){var d=document.createElement("div");d.className="b"+(reply?" r":"");d.textContent=text;log.appendChild(d);while(log.children.length>6)log.removeChild(log.firstChild)}
+  async function play(){
+    var me=++run,n=0;
+    l1.innerHTML="";l2.innerHTML="";$("eN1").textContent="0";$("eN2").textContent="0";
+    setBox("eOut1","the list you get",[]);setBox("eOut2","the list you get",[]);
+    $("ePlay").textContent="Replay";
+    function say(t){bubble(l1,t);$("eN1").textContent=++n}
+    bubble(l2,"Veg dishes rated above 4.4. Names, A to Z.");$("eN2").textContent="1";
+    await wait(500);if(me!==run)return;bubble(l2,"On it.",true);
+    for(var i=0;i<ORDERS.length;i++){
+      var o=ORDERS[i];
+      say("Take card "+(i+1)+".");await wait(320);if(me!==run)return;
+      say("Is it veg?");await wait(260);if(me!==run)return;bubble(l1,o.p?"Yes.":"No.",true);
+      if(o.p){
+        await wait(260);if(me!==run)return;say("Is the rating above 4.4?");
+        await wait(260);if(me!==run)return;bubble(l1,(o.t>4.4?"Yes, ":"No, ")+o.t+".",true);
+        if(o.t>4.4){await wait(260);if(me!==run)return;say("Write "+o.c+" on the list.")}
+      }
+      await wait(320);if(me!==run)return;
+      if(i===1){bubble(l2,"Done. Here is your list.",true);setBox("eOut2","the list you get",DONE)}
+      if(i===3)bubble(l2,"You are already serving the next customer.",true);
+    }
+    say("Now sort the list.");await wait(450);if(me!==run)return;
+    setBox("eOut1","the list you get",DONE);
+  }
+  $("ePlay").addEventListener("click",play);
+  if(!RM&&"IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();if(!run)play()}},{threshold:.6});
+    io.observe($("dE"));
+  }
+})();
+
+/* ===== demo: sticky note ===== */
+(function(){
+  var NOTES=[
+    {t:"Keep the veg dishes",c:"d -> d.getDishType() == DishType.VEG",f:function(o){return o.p}},
+    {t:"Keep rating above 4.4",c:"d -> d.getRating() > 4.4",f:function(o){return o.t>4.4}},
+    {t:"Keep price under 15",c:"d -> d.getPrice() < 15",f:function(o){return o.price<15}}
+  ];
+  var run=0,btns=$("nNotes"),slot=$("nSlot"),inn=$("nIn"),msg=$("nMsg");
+  function reset(){
+    inn.innerHTML=ORDERS.map(function(o){return '<span class="chip o">'+o.c+" · "+o.type+" · "+o.t+" · "+o.price.toFixed(2)+"</span>"}).join("");
+    $("nOut").innerHTML='<span class="cap">names coming out</span>';
+  }
+  NOTES.forEach(function(N){
+    var b=document.createElement("button");b.type="button";b.className="sticky";
+    b.innerHTML=esc(N.t)+"<code>"+esc(N.c)+"</code>";btns.appendChild(b);
+    b.addEventListener("click",async function(){
+      var me=++run,kept=0;reset();
+      [].forEach.call(btns.children,function(x){x.classList.toggle("on",x===b)});
+      slot.textContent=N.c;slot.className="slot full";flyFrom(slot,b.getBoundingClientRect(),{d:520});
+      msg.className="msg";msg.textContent="The station has your note. Now each dish goes through.";
+      await wait(700);
+      for(var j=0;j<ORDERS.length;j++){
+        if(me!==run)return;var ch=inn.children[j];ch.classList.add("hot");
+        await wait(300);if(me!==run)return;ch.classList.remove("hot");
+        if(N.f(ORDERS[j])){
+          kept++;var c=document.createElement("span");c.className="chip";c.textContent=ORDERS[j].c;
+          $("nOut").appendChild(c);flyFrom(c,ch.getBoundingClientRect(),{d:450});ch.classList.add("sent");
+        }else ch.classList.add("gone");
+      }
+      msg.className="msg ok";msg.textContent=kept+" of 6 kept. The station is the same. Only the note changed. Try another note.";
+    });
+  });
+  reset();
+})();
+
+/* ===== demo: make new, don't change ===== */
+(function(){
+  var ARR=["Paneer Tikka","Butter Chicken","Masala Dosa","Dal Makhani"],SORTED=ARR.slice().sort(),orig=$("iOrig"),neu=$("iNew"),msg=$("iMsg"),mark=$("iMark");
+  function draw(list){orig.innerHTML=list.map(function(n){return '<span class="chip o" data-n="'+n+'">'+n+"</span>"}).join("")}
+  function rects(){var m={};[].forEach.call(orig.children,function(e){m[e.dataset.n]=e.getBoundingClientRect()});return m}
+  function reset(){
+    draw(ARR);neu.innerHTML="";msg.className="msg";mark.className="mark";
+    mark.textContent="The waiter is describing dish 2 to a customer: Butter Chicken";
+    msg.textContent="The waiter is using this list right now. Then Maria asks for the names in A to Z order. Choose how to give them to her.";
+  }
+  $("iPlace").addEventListener("click",function(){
+    reset();var before=rects();draw(SORTED);
+    [].forEach.call(orig.children,function(e){flyFrom(e,before[e.dataset.n],{d:750})});
+    mark.className="mark bad";mark.textContent="The waiter is describing dish 2 to a customer: Dal Makhani?";
+    msg.className="msg bad";msg.textContent="Oops. The list moved while the waiter was using it. Dish 2 is now Dal Makhani, so the customer hears about the wrong dish. In Java, Collections.sort(names) does this.";
+  });
+  $("iNewBtn").addEventListener("click",function(){
+    reset();var before=rects();
+    SORTED.forEach(function(n,i){var c=document.createElement("span");c.className="chip";c.textContent=n;neu.appendChild(c);flyFrom(c,before[n],{d:650,delay:i*130})});
+    msg.className="msg ok";msg.textContent="Nothing moved in the original list, so dish 2 is still Butter Chicken. Maria gets her own new list. In Java, names.stream().sorted().toList() does this.";
+  });
+  $("iReset").addEventListener("click",reset);
+  reset();
+})();
+
+/* ===== demo: same in, same out ===== */
+(function(){
+  var RATES=[1.13,1.15,1.13,1.05],n=0,pureN=0;
+  async function send(kind){
+    var btn=$(kind+"Btn"),mach=$(kind+"Mach"),outs=$(kind+"Out"),rate=1.13,tin=mach.querySelector(".tin");
+    btn.disabled=true;
+    if(kind==="imp"){
+      rate=RATES[n%RATES.length];
+      if(n>0){var dial=$("impDial");dial.textContent="taxRate = "+rate.toFixed(2)+"  (other code set this)";dial.classList.add("flash");await wait(650);dial.classList.remove("flash")}
+      n++;
+    }else pureN++;
+    tin.innerHTML='<span class="chip">100</span>';flyFrom(tin.firstChild,btn.getBoundingClientRect(),{d:420});
+    await wait(500);mach.classList.add("busy");await wait(330);mach.classList.remove("busy");tin.innerHTML="";
+    var c=document.createElement("span");c.className="chip new";c.textContent=(100*rate).toFixed(2);outs.appendChild(c);
+    var all=outs.querySelectorAll(".chip");if(all.length>5)outs.removeChild(all[0]);
+    if(kind==="imp"&&n>=2){$("impMsg").className="msg bad";$("impMsg").textContent="Same input, but the answer keeps changing. You cannot see why from the outside. A test for this method can pass today and fail tomorrow."}
+    if(kind==="pure"&&pureN>=2){$("pureMsg").className="msg ok";$("pureMsg").textContent="100 goes in, 113.00 comes out. Every time. You can trust this method anywhere."}
+    btn.disabled=false;
+  }
+  $("pureBtn").addEventListener("click",function(){send("pure")});
+  $("impBtn").addEventListener("click",function(){send("imp")});
+})();
+
+/* ===== demo: two cooks, one notepad ===== */
+(function(){
+  var run=0,stage=$("sStage"),msg=$("sMsg");
+  function pad(id,title,rows){
+    var h='<div class="pad" id="'+id+'"><div class="pt">'+title+"</div>";
+    for(var i=0;i<rows;i++)h+='<div class="pl"><span class="no">'+(i+1)+'</span><span class="tx"></span></div>';
+    return h+"</div>";
+  }
+  function write(id,line,name,w){
+    var tx=$(id).querySelectorAll(".tx")[line],old=tx.querySelector(".nm");
+    tx.innerHTML=(old?'<s class="lost">'+old.textContent+"</s>":"")+'<span class="nm by-'+w+'">'+name+"</span>";
+  }
+  function nx(id,line){[].forEach.call($(id).querySelectorAll(".pl"),function(e,i){e.classList.toggle("nx",i===line)})}
+  function who(w,t){$("sA").classList.toggle("act",w==="A");$("sB").classList.toggle("act",w==="B");if(w)$("s"+w).querySelector("span").textContent=t}
+  function idle(){stage.innerHTML=pad("pS","One shared notepad",6);$("sA").querySelector("span").textContent="Waiting.";$("sB").querySelector("span").textContent="Waiting.";who("")}
+  async function shared(){
+    var me=++run;idle();msg.className="msg";msg.textContent="Both cooks write on the same notepad. Watch line 2.";nx("pS",0);
+    var S=[
+      ["A","Checks the notepad. Next free line: 1."],
+      ["A","Writes Paneer Tikka on line 1.",0,"Paneer Tikka",1],
+      ["A","Checks the notepad. Next free line: 2."],
+      ["B","Looks at the same moment. Next free line: 2."],
+      ["A","Writes Masala Dosa on line 2.",1,"Masala Dosa",1],
+      ["B","Also writes on line 2. Butter Chicken lands on top of Masala Dosa.",1,"Butter Chicken",2],
+      ["A","Looks, then writes Dal Makhani on line 3.",2,"Dal Makhani",3],
+      ["B","Looks, then writes Falafel Wrap on line 4.",3,"Falafel Wrap",4],
+      ["B","Looks, then writes Mushroom Risotto on line 5.",4,"Mushroom Risotto",5]
+    ];
+    for(var i=0;i<S.length;i++){
+      await wait(i?1050:400);if(me!==run)return;
+      var s=S[i];who(s[0],s[1]);
+      if(s.length>2){write("pS",s[2],s[3],s[0]);nx("pS",s[4])}
+    }
+    await wait(900);if(me!==run)return;who("");
+    msg.className="msg bad";msg.textContent="Six names were written, but only five are on the notepad. Masala Dosa is gone, and nobody got a warning. names.add(...) can do the same thing when two threads share one ArrayList.";
+  }
+  async function own(){
+    var me=++run;
+    stage.innerHTML='<div class="pads">'+pad("pA","Cook A's notepad",3)+pad("pB","Cook B's notepad",3)+"</div>";
+    $("sA").querySelector("span").textContent="Waiting.";$("sB").querySelector("span").textContent="Waiting.";who("");
+    msg.className="msg";msg.textContent="Now each cook has a private notepad. Nobody can write over anybody.";
+    var S=[["A",0,"Paneer Tikka"],["B",0,"Butter Chicken"],["A",1,"Masala Dosa"],["B",1,"Falafel Wrap"],["A",2,"Dal Makhani"],["B",2,"Mushroom Risotto"]];
+    for(var i=0;i<S.length;i++){
+      await wait(650);if(me!==run)return;
+      var s=S[i];who(s[0],"Writes "+s[2]+" on line "+(s[1]+1)+" of a private notepad.");write("p"+s[0],s[1],s[2],s[0]);
+    }
+    await wait(800);if(me!==run)return;who("");
+    stage.insertAdjacentHTML("beforeend",'<div style="margin-top:10px">'+pad("pC","Combined at the end",6)+"</div>");
+    var C=[["Paneer Tikka","A"],["Masala Dosa","A"],["Dal Makhani","A"],["Butter Chicken","B"],["Falafel Wrap","B"],["Mushroom Risotto","B"]];
+    for(var j=0;j<C.length;j++){await wait(220);if(me!==run)return;write("pC",j,C[j][0],C[j][1])}
+    msg.className="msg ok";msg.textContent="Six names written, six names kept. A pipeline that ends in map(...).toList() works like this for you.";
+  }
+  $("sShared").addEventListener("click",shared);
+  $("sOwn").addEventListener("click",own);
+  idle();
+})();
+
+/* ================= ANIMATION ================= */
+(function(){
+  var steps=[];
+  ORDERS.forEach(function(o,i){
+    var n=i+1;
+    steps.push({i:i,stop:0,L:2,R:1,sayL:"Pick up card "+n+": "+o.c+", "+o.type+", rated "+o.t+". You moved to this card yourself.",sayR:o.c+" goes onto the line."});
+    if(!o.p){steps.push({i:i,stop:1,L:3,R:2,drop:true,sayL:"Your first if says no. "+o.c+" is not veg, so you skip this card.",sayR:"The first filter drops it because it is not veg. The other stations never see it."});return}
+    steps.push({i:i,stop:1,L:3,R:2,sayL:"Your first if checks: is it veg? Yes. Go inside.",sayR:"First filter: is it veg? Yes. It passes."});
+    if(o.t<=4.4){steps.push({i:i,stop:2,L:4,R:3,drop:true,sayL:"Your second if says no. "+o.t+" is not above 4.4, so you skip this card.",sayR:"The second filter drops it because "+o.t+" is not above 4.4."});return}
+    steps.push({i:i,stop:2,L:4,R:3,sayL:"Your second if checks: above 4.4? Yes. Both checks passed.",sayR:"Second filter: above 4.4? Yes. It passes."});
+    steps.push({i:i,stop:3,L:5,R:4,add:true,mapped:true,sayL:"You add \""+o.c+"\" to your list. The list just changed.",sayR:"map takes the dish and keeps only the name, \""+o.c+"\"."});
+    steps.push({i:i,stop:4,L:5,R:5,box:true,mapped:true,sayL:"The name is in your list. Now you go back to the top of the loop.",sayR:"sorted waits here until every name has arrived. It cannot sort half a list."});
+  });
+  steps.push({sort:true,L:9,R:6,sayL:"The loop is finished. You call sort, and it rearranges your list.",sayR:"All the names are here. sorted puts them in A to Z order, and toList gives you the finished list."});
+
+  var k=-1,timer=null;
+  var rowsEl=$("rows"),mover=$("mover"),stns=$("belt").children;
+  ORDERS.forEach(function(o){
+    var r=document.createElement("div");r.className="row";
+    r.innerHTML='<span class="ptr">&#9656;</span><span class="nm">'+o.c+'</span><span class="amt">'+o.t+'</span><span class="pd '+(o.p?"y":"n")+'">'+o.type+'</span><span class="v"></span>';
+    rowsEl.appendChild(r);
+  });
+  var rows=rowsEl.children;
+
+  function chips(el,cap,list,side){
+    el.innerHTML='<span class="cap">'+cap+"</span>"+list.map(function(n){return '<span class="chip" data-k="'+side+":"+n+'">'+n+"</span>"}).join("");
+  }
+  function snap(){var m={};document.querySelectorAll("#anim [data-k]").forEach(function(e){if(e.offsetParent!==null)m[e.dataset.k]=e.getBoundingClientRect()});return m}
+  function fx(before){
+    var cur=steps[k],idx=0;
+    document.querySelectorAll("#anim .chip[data-k]").forEach(function(e){
+      var b=before[e.dataset.k];
+      if(b)flyFrom(e,b,{d:cur.sort?650:480,delay:cur.sort?(idx++)*120:0});
+      else if(cur.add&&e.dataset.k==="L:"+ORDERS[cur.i].c)flyFrom(e,rows[cur.i].children[1].getBoundingClientRect(),{d:520});
+      else e.classList.add("new");
+    });
+    if(cur.mapped&&cur.stop===3&&!RM&&mover.animate)mover.animate([{transform:"translate(-50%,-50%) scale(1,0)",background:"#ffe680"},{transform:"translate(-50%,-50%) scale(1,1)"}],{duration:420});
+  }
+  function lines(id,l){document.querySelectorAll("#"+id+" .ln").forEach(function(e){e.classList.toggle("on",+e.dataset.l===l)})}
+
+  function render(){
+    var cur=k>=0?steps[k]:null,seen=steps.slice(0,k+1),sorted=!!(cur&&cur.sort);
+    $("aNo").textContent="Step "+(k+1)+" of "+steps.length;
+    // left
+    for(var i=0;i<rows.length;i++){
+      var mine=seen.filter(function(s){return s.i===i}),last=mine[mine.length-1];
+      rows[i].className="row"+(cur&&cur.i===i?" cur":"")+(last&&last.drop?" no":"")+(last&&(last.add||last.box)?" yes":"");
+      rows[i].lastChild.textContent=last&&last.drop?"✗":(last&&(last.add||last.box)?"✓":"");
+    }
+    var left=seen.filter(function(s){return s.add}).map(function(s){return ORDERS[s.i].c});
+    if(sorted)left.sort();
+    chips($("namesL"),"names (you keep changing this list)",left,"L");
+    $("cL").textContent=left.length+(sorted?1:0);
+    lines("codeL",cur?cur.L:0);lines("codeR",cur?cur.R:0);
+    $("sayL").textContent=cur?cur.sayL:"Here you move the loop, do the check, and fill the list yourself.";
+    $("sayR").textContent=cur?cur.sayR:"Each dish goes down the line one at a time. A station lets it pass or drops it.";
+    // right
+    for(var j=0;j<stns.length;j++)stns[j].classList.toggle("on",!!cur&&(cur.sort?j===4:cur.stop===j));
+    [1,2].forEach(function(st){
+      var d=seen.filter(function(s){return s.drop&&s.stop===st&&s!==cur}).map(function(s){return ORDERS[s.i].c});
+      $("bin"+st).textContent=d.length?"✗ "+d.join(", "):"";
+    });
+    var waiting=seen.filter(function(s){return s.box&&s!==cur}).map(function(s){return ORDERS[s.i].c});
+    $("tray").innerHTML=sorted?"":waiting.map(function(n){return '<span class="chip" data-k="R:'+n+'">'+n+"</span>"}).join("");
+    var all=seen.filter(function(s){return s.box}).map(function(s){return ORDERS[s.i].c}).sort();
+    chips($("namesR"),"names (handed to you once, at the end)",sorted?all:[],"R");
+    if(sorted)$("namesR").insertAdjacentHTML("beforeend",'<span class="done">done</span>');
+    if(!cur||cur.sort){mover.className="mover hide";return}
+    var o=ORDERS[cur.i];mover.dataset.k="R:"+o.c;
+    mover.textContent=cur.mapped?'"'+o.c+'"':o.c+" "+o.t;
+    if(cur.stop===0){mover.className="mover jump s0";mover.style.left="10%";void mover.offsetWidth;mover.className="mover s0"}
+    else{mover.className="mover"+(cur.drop?" drop":"")+(cur.stop===4?" s4":"");mover.style.left=(cur.stop*20+10)+"%"}
+  }
+  function stop(){clearInterval(timer);timer=null;$("aPlay").textContent=k>=steps.length-1?"Replay":"Play"}
+  function next(){if(k<steps.length-1){var before=snap();k++;render();fx(before)}if(k>=steps.length-1)stop()}
+  $("aPlay").addEventListener("click",function(){
+    if(timer){stop();return}
+    if(k>=steps.length-1){k=-1;render()}
+    $("aPlay").textContent="Pause";next();
+    timer=setInterval(next,+$("aSpeed").value);
+  });
+  $("aStep").addEventListener("click",function(){stop();next()});
+  $("aReset").addEventListener("click",function(){stop();k=-1;render();$("aPlay").textContent="Play"});
+  $("aSpeed").addEventListener("change",function(){if(timer){clearInterval(timer);timer=setInterval(next,+$("aSpeed").value)}});
+  render();
+})();
+
+/* ================= QUIZ ================= */
+(function(){
+  var QS=[
+   {q:"A customer says, \"One masala chai, less sugar.\" They do not explain how to boil the milk. Which style of asking is this?",
+    o:["Imperative","Declarative","Object-oriented","Recursive"],a:1,
+    why:"The customer says what they want and leaves the steps to the cook. Declarative code works the same way. You say what you want, and Java works out how."},
+   {q:"The list has six dishes in this order: Paneer Tikka (4.7), Butter Chicken (4.8), Mushroom Risotto (4.3), Masala Dosa (4.8), Falafel Wrap (4.2), Dal Makhani (4.7). The number is the rating. What does this code produce?",
+    code:"List<String> result = dishes.stream()\n    .filter(d -> d.getRating() < 4.5)\n    .map(d -> d.getName())\n    .toList();",
+    o:["[Paneer Tikka, Butter Chicken, Masala Dosa, Dal Makhani]","[Falafel Wrap, Mushroom Risotto]","[Mushroom Risotto, Falafel Wrap]","2"],a:2,
+    why:"Read it out loud: dishes, keep the ones rated below 4.5, take the name, make a list. Nobody asked for sorting, so the names stay in list order. Mushroom Risotto first, then Falafel Wrap."},
+   {q:"Which of these methods is a pure function?",
+    o:["double addTax(double price) {\n    return price * 1.13;\n}",
+       "double addTax(double price) {\n    total += price * 1.13;\n    return total;\n}",
+       "double addTax(double price) {\n    System.out.println(price);\n    return price * 1.13;\n}",
+       "double addTax(double price) {\n    return price * taxRate; // a field other code can change\n}"],mono:true,a:0,
+    why:"Only the first one uses just its input and changes nothing else. The second one changes a field. The third one prints to the screen, so it touches the outside world. The fourth one can give different answers for the same price."},
+   {q:"Two cooks write on the same notepad at the same time, and a name gets lost. What is the name for this problem in code?",
+    o:["Boxing","Shared mutable state","Method overloading","Lazy evaluation"],a:1,
+    why:"Shared mutable state means data that more than one worker can change. Functional style avoids the problem. Each step gives back a new result, and nobody edits a common list."},
+   {q:"Why are pure functions easy to test?",
+    o:["They always run faster than other methods.","They cannot throw exceptions.","The same input always gives the same answer, so a test only needs an input and the answer you expect.","They do not need to be compiled."],a:2,
+    why:"You don't have to prepare anything first. You give an input and check the answer."},
+   {q:"Which statement is true?",
+    o:["Functional style means you must never write a for loop in Java.","After Java 8, loops are outdated and should be replaced everywhere.","Streams are always faster than loops.","Java lets you mix both styles, and you pick the one that makes the code clearest."],a:3,
+    why:"Java supports both styles. Streams are often clearer when you filter and change data. A loop is still a good choice when it is easier to read, or when you have measured that it is faster."},
+   {short:true,q:"In your own words, in one or two sentences: what is the difference between imperative and declarative code?",
+    kw:[["how",/\bhow\b|step/i],["what",/\bwhat\b|result|describe/i]],
+    model:"Imperative code tells the computer how to do the job, step by step. You write the loop, the checks, and the list. Declarative code says what result you want, and Java takes care of the steps."},
+   {short:true,q:"Rewrite this loop as a stream pipeline. Type the Java below.",
+    code:"List<String> cheap = new ArrayList<>();\nfor (Dish d : dishes) {\n    if (d.getPrice() < 12) {\n        cheap.add(d.getName());\n    }\n}",
+    kw:[[".stream()",/\.stream\s*\(\s*\)/],[".filter(",/\.filter\s*\(/],[".map(",/\.map\s*\(/],["toList",/toList|collect\s*\(/]],
+    model:"List<String> cheap = dishes.stream()\n    .filter(d -> d.getPrice() < 12)\n    .map(d -> d.getName())\n    .toList();",modelCode:true}
+  ];
+  var box=$("quizBox"),score=0,total=QS.filter(function(q){return !q.short}).length;
+  QS.forEach(function(Q,qi){
+    var d=document.createElement("div");d.className="q";
+    var h='<div class="qn">Question '+(qi+1)+(Q.short?" · short answer":"")+'</div><div class="qt">'+esc(Q.q)+"</div>";
+    if(Q.code)h+='<pre class="java"><code>'+hl(Q.code)+"</code></pre>";
+    if(Q.short){
+      h+='<label class="small" for="sa'+qi+'">Your answer</label><textarea id="sa'+qi+'" spellcheck="false"></textarea><div><button class="btn ghost" type="button">Compare with the model answer</button></div><div class="why" hidden></div>';
+    }else{
+      h+='<div class="opts">'+Q.o.map(function(t,oi){return '<button class="opt" type="button" data-i="'+oi+'"><span class="let">'+"ABCD"[oi]+"</span>"+(Q.mono?"<code>"+esc(t)+"</code>":"<span>"+esc(t)+"</span>")+"</button>"}).join("")+'</div><div class="why" hidden></div>';
+    }
+    d.innerHTML=h;box.appendChild(d);
+    var why=d.querySelector(".why");
+    if(Q.short){
+      d.querySelector(".btn").addEventListener("click",function(){
+        var val=d.querySelector("textarea").value;
+        var tags=Q.kw.map(function(k){return '<span class="'+(k[1].test(val)?"hit":"")+'">'+esc(k[0])+"</span>"}).join("");
+        why.hidden=false;
+        why.innerHTML="<b>Model answer</b>"+(Q.modelCode?'<pre class="java" style="margin-top:6px"><code>'+hl(Q.model)+"</code></pre>":"<p>"+esc(Q.model)+"</p>")+'<p class="small" style="margin-top:8px">Key ideas found in your answer (green means found):</p><div class="kw">'+tags+"</div>";
+      });
+    }else{
+      d.querySelectorAll(".opt").forEach(function(b){
+        b.addEventListener("click",function(){
+          var pick=+b.dataset.i,ok=pick===Q.a;
+          d.querySelectorAll(".opt").forEach(function(x){x.disabled=true;if(+x.dataset.i===Q.a)x.classList.add("right")});
+          if(!ok)b.classList.add("wrong");else score++;
+          why.hidden=false;
+          why.innerHTML=(ok?'<b class="g">Correct.</b> ':'<b class="r">Not this one.</b> The answer is '+"ABCD"[Q.a]+". ")+esc(Q.why);
+          $("quizScore").textContent="Score: "+score+" of "+total;
+        });
+      });
+    }
+  });
+})();
+
+/* ================= GAME ================= */
+(function(){
+  var ST={
+    veg:{label:"filter(d -> d.getDishType() == DishType.VEG)",needs:"order",run:function(v){return v.filter(function(o){return o.p})}},
+    nonveg:{label:"filter(d -> d.getDishType() == DishType.NON_VEG)",needs:"order",run:function(v){return v.filter(function(o){return o.type==="NON_VEG"})}},
+    top:{label:"filter(d -> d.getRating() > 4.4)",needs:"order",run:function(v){return v.filter(function(o){return o.t>4.4})}},
+    name:{label:"map(d -> d.getName())",needs:"order",gives:"name",run:function(v){return v.map(function(o){return o.c})}},
+    price:{label:"map(d -> d.getPrice())",needs:"order",gives:"number",run:function(v){return v.map(function(o){return o.price})}},
+    sorted:{label:"sorted()",run:function(v,type){return v.slice().sort(type==="number"?function(a,b){return a-b}:undefined)}},
+    limit2:{label:"limit(2)",run:function(v){return v.slice(0,2)}}
+  };
+  var WORD={order:"whole dishes",name:"names",number:"numbers"};
+  var LV=[
+   {ask:"\"Give me the names of all the veg dishes.\"",pool:["name","top","veg","sorted"],sol:["veg","name"],
+    hint:"You need two stations. Nobody asked for sorting, and nobody asked about the rating."},
+   {ask:"\"Names of veg dishes rated above 4.4, in A to Z order, please.\"",pool:["sorted","name","nonveg","top","veg"],sol:["veg","top","name","sorted"],
+    hint:"Read the ticket out loud, one part at a time. Each part is one station. Do your filters first, while you still have whole dishes."},
+   {ask:"\"I need the prices of the veg dishes, cheapest first.\"",pool:["sorted","name","price","nonveg","veg"],sol:["veg","price","sorted"],
+    hint:"The customer wants prices, not names. Pick the map that takes the price."},
+   {ask:"\"From the veg dishes rated above 4.4, give me the first two names in A to Z order.\"",pool:["limit2","sorted","price","name","top","veg"],sol:["veg","top","name","sorted","limit2"],
+    hint:"The order of the stations matters. If you cut to two before sorting, you get the first two on the menu, not the first two in A to Z order."}
+  ];
+  function exec(ids){
+    var v=ORDERS.slice(),type="order",trace=["dishes "+v.length];
+    for(var i=0;i<ids.length;i++){
+      var s=ST[ids[i]];
+      if(s.needs&&s.needs!==type)return {err:"Station "+(i+1)+", "+s.label+", needs whole dishes, but it is getting "+WORD[type]+". After a map, the rest of the dish is gone. Filter first, then map."};
+      if(ids[i]==="sorted"&&type==="order")return {err:"sorted() cannot sort whole dishes, because Java does not know what to compare. Map each dish to a name or a price first."};
+      v=s.run(v,type);if(s.gives)type=s.gives;
+      trace.push(s.label.replace(/\(.*$/,"")+" "+v.length);
+    }
+    return {v:v,type:type,trace:trace};
+  }
+  function show(r){return r.type==="order"?r.v.map(function(o){return "Dish("+o.c+")"}):r.v.map(String)}
+  var lv=0,line=[],tries=0,stars=0,solved=false;
+  $("gOrders").innerHTML=ORDERS.map(function(o){return "<span>"+o.c+" · "+o.type+" · "+o.t+" · "+o.price.toFixed(2)+"</span>"}).join("");
+
+  function draw(){
+    var L=LV[lv];
+    $("gLevel").textContent="Ticket "+(lv+1)+" of "+LV.length;
+    $("gAsk").textContent=L.ask;
+    $("gStars").textContent="Stars: "+stars+" of "+LV.length*3;
+    var h='<span class="fix">dishes.stream()</span>';
+    line.forEach(function(id,i){h+='<span class="arrow">&rarr;</span><button class="st inline" type="button" data-rm="'+i+'" aria-label="Remove '+esc(ST[id].label)+'">'+esc(ST[id].label)+"</button>"});
+    h+='<span class="arrow">&rarr;</span><span class="fix">toList()</span>';
+    $("gLine").innerHTML=h;
+    $("gPool").innerHTML=L.pool.map(function(id){return '<button class="st" type="button" data-add="'+id+'"'+(line.indexOf(id)>=0||solved?" disabled":"")+">"+esc(ST[id].label)+"</button>"}).join("");
+    $("gCode").innerHTML=hl("List<?> result = dishes.stream()\n"+line.map(function(id){return "    ."+ST[id].label+"\n"}).join("")+"    .toList();");
+    $("gRun").disabled=solved;$("gNext").hidden=!solved;
+    $("gNext").textContent=lv===LV.length-1?"Play again":"Next ticket";
+  }
+  function say(cls,html){var v=$("gVerdict");v.className="verdict "+cls;v.innerHTML=html}
+  $("gPool").addEventListener("click",function(e){var b=e.target.closest("[data-add]");if(!b||b.disabled)return;line.push(b.dataset.add);draw()});
+  $("gLine").addEventListener("click",function(e){var b=e.target.closest("[data-rm]");if(!b||solved)return;line.splice(+b.dataset.rm,1);draw()});
+  $("gClear").addEventListener("click",function(){if(solved)return;line=[];$("gTrace").textContent="";say("idle","Build a line and press Run.");draw()});
+  $("gHint").addEventListener("click",function(){say("idle","<b>Hint.</b> "+esc(LV[lv].hint))});
+  $("gRun").addEventListener("click",function(){
+    var L=LV[lv];tries++;
+    var r=exec(line),want=exec(L.sol);
+    if(r.err){$("gTrace").textContent="";say("miss","<b>The line jammed.</b> "+esc(r.err));return}
+    $("gTrace").textContent="Items left after each station: "+r.trace.join("  →  ");
+    var got=show(r),exp=show(want);
+    if(JSON.stringify(got)===JSON.stringify(exp)&&r.type===want.type){
+      var s=tries===1?3:tries===2?2:1;stars+=s;solved=true;
+      say("win","<b>Order up.</b> Result: ["+esc(got.join(", "))+"]. You earned "+s+" star"+(s>1?"s":"")+"."+(lv===LV.length-1?" That was the last ticket. Final count: "+stars+" of "+LV.length*3+" stars.":""));
+      draw();
+    }else{
+      say("miss","<b>Not what the customer asked for.</b><br>Your line gave: ["+esc(got.join(", "))+"]<br>The ticket wants: ["+esc(exp.join(", "))+"]<br>Compare the two lists, change a station, and run again.");
+    }
+  });
+  $("gNext").addEventListener("click",function(){
+    if(lv===LV.length-1){lv=0;stars=0}else lv++;
+    line=[];tries=0;solved=false;$("gTrace").textContent="";say("idle","Build a line and press Run.");draw();
+  });
+  draw();
+})();
+})();
+</script>
+</body>
+</html>
